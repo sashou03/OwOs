@@ -1,0 +1,17 @@
+#!/bin/bash
+# rr - suppression de paquets : apt-get remove
+# Usage : rr <paquet>...
+# Journal : /var/log/owos.log
+
+set -u
+[ $# -lt 1 ] && { echo "Usage : rr <paquet>..." >&2; exit 1; }
+
+owos_log() {
+    if [ -w /var/log/owos.log ]; then
+        echo "$(date '+%Y-%m-%d %H:%M:%S') [rr] $*" >> /var/log/owos.log
+    fi
+}
+
+owos_log "suppression: $*"
+apt-get -y remove "$@"
+owos_log "suppression terminee: $*"

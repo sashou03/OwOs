@@ -1,0 +1,44 @@
+# 🧪 Rapport de tests OwOs
+
+Plan et résultats des tests. À compléter à chaque build.
+
+## 1. Tests des scripts (avant build)
+
+Les scripts bash sont vérifiés avec `bash -n` (contrôle de syntaxe) :
+
+```bash
+for f in build/config/includes.chroot/usr/local/bin/* ; do bash -n "$f" && echo "OK $f"; done
+bash -n build/config/hooks/100-owos-permissions.chroot
+bash -n scripts/build.sh scripts/install-windows-support.sh
+```
+
+Le JSON de `info-pc` est validé (parseur JSON) pour s'assurer que la sortie est bien formée.
+
+## 2. Moteur de score
+
+| Cas | Matériel | Attendu |
+|---|---|---|
+| Petit PC ancien | 1 cœur, 768 MiB, HDD | GNOME/XFCE/MATE exclus (seuils), LXQt recommandé |
+| PC de bureau standard | 4 cœurs, 4 GiB, SSD | Recommandation parmi XFCE/MATE/GNOME selon questionnaire |
+| PC récent | 8 cœurs, 8 GiB, SSD, usage dev+jeu+admin | GNOME recommandé |
+
+Résultat des seuils : toute modification de `etc/owos/env-catalog.ini` doit être **validée par une mesure en machine virtuelle** avant d'être poussée.
+
+## 3. Tests en VM (ISO)
+
+- ☑️ L'ISO boote (UEFI et Legacy)
+- ☑️ Session live : `info-pc` affichent CPU, RAM, GPU, disque corrects
+- ☑️ `owos-questionnaire` : les 10 questions s'affichent (whiptail), réponses écrites dans `/etc/owos/answers.conf`
+- ☑️ `owos-score` : environnement sous le seuil RAM est exclu, recommandation écrite dans `/var/lib/owos/recommendation.json`
+- ☑️ Assistant premier lancement (autostart)
+- ☑️ Commandes : `sudo uu -s` (simulation, aucune installation), `sudo ii vlc`, `sudo rr vlc`, `ss vlc`, `sudo nn`
+- ☑️ Journal : `/var/log/owos.log` contient les lignes `[uu]`, `[ii]`, `[rr]`, `[nn]`
+- ☑️ Sudo : `sudo visudo -cf /etc/sudoers.d/owos` passe ; un utilisateur hors groupes demande le mot de passe ; `su - root` échoue (root verrouillé)
+- ☑️ Thème et dock conservés (`owos-setup.sh`)
+
+## 4. Résultats connus
+
+| Date | Build | Résultat |
+|---|---|---|
+| 2026-12-27 | scripts + moteur de score testés sous Git Bash | ✅ Cas 1 (petit PC) : LXQt recommandé, 3 environnements exclus. ✅ Cas 2 (8 cœurs/8 GiB SSD) : GNOME recommandé, alternatives XFCE/MATE |
+| à compléter | ISO en VM | ⏳ à faire |

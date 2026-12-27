@@ -29,3 +29,10 @@ network-manager-gnome
 gedit
 gnome-calculator
 gnome-screenshot
+
+# Outils OwOs : questionnaire (whiptail), diagnostic matériel (pciutils/usbutils), droits sudo
+whiptail
+pciutils
+usbutils
+sudo
+

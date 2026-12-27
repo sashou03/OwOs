@@ -1,0 +1,57 @@
+# 🧑 Manuel utilisateur OwOs
+
+## Démarrage
+
+Après le boot sur OwOs, l'assistant de premier lancement s'ouvre automatiquement :
+1. diagnostic matériel (`info-pc`)
+2. questionnaire (10 questions)
+3. recommandation d'environnement (bureau principal + 2 alternatives)
+4. application : installation de l'environnement et du profil de logiciels (`sudo owos-apply`)
+
+L'assistant se relance à tout moment : `sudo owos-first-run`.
+
+## Commandes simplifiées
+
+| Tapez | Ce que ça fait |
+|---|---|
+| `uu` | Met à jour la liste des paquets et installe les mises à jour |
+| `uu -s` | Simule la mise à jour : **rien n'est installé**, on voit seulement ce qui serait fait |
+| `ii vlc gimp` | Installe des logiciels |
+| `rr vlc` | Supprime des logiciels |
+| `ss editeur video` | Cherche des logiciels |
+| `nn` | Nettoyage : supprime les paquets devenus inutiles et vide le cache |
+
+Pour les opérations qui modifient le système : `sudo uu -y`, `sudo ii <logiciel>`, `sudo rr <logiciel>`, `sudo nn`.
+
+Le journal des opérations est dans `/var/log/owos.log`.
+
+## Diagnostic matériel
+
+```bash
+info-pc            # version lisible
+info-pc --json     # version JSON (utile pour l'automatisation)
+```
+
+## Choix de l'environnement
+
+Le moteur de score exclut les environnements qui ne passent pas les seuils matériels (RAM, nombre de cœurs), puis classe les autres selon :
+- l'usage déclaré (bureautique, web, développement, jeu, multimédia, administration)
+- l'environnement familier (macOS, Windows, terminal)
+- les besoins d'accessibilité (grands caractères, synthèse vocale)
+- le type de disque (SSD ou disque mécanique)
+
+La recommandation est enregistrée dans `/var/lib/owos/recommendation.json`.
+
+## Droits et sécurité
+
+- Le compte root est verrouillé : toutes les interventions passent par `sudo`.
+- Les groupes `maintenance` et `helpdesk` ont des droits **limités à des commandes précises** sans mot de passe :
+  - `maintenance` : `uu`, `ii`, `rr`, `nn`, `owos-apply`
+  - `helpdesk` : `info-pc`, `owos-questionnaire`, `owos-first-run`
+- Les commandes `sudo` sont journalisées (syslog + `/var/log/sudo-io/`).
+
+## Aide
+
+- Ce manuel (`/usr/share/doc/owos/MANUEL-UTILISATEUR.md` dans l'ISO)
+- Journal des commandes : `/var/log/owos.log`
+- Support : canal déclaré dans le questionnaire (`glpi` ou email)

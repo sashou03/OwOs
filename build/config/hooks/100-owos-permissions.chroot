@@ -1,0 +1,33 @@
+#!/bin/bash
+# Hook live-build (exécuté dans la chroot à la fin de la construction)
+# - rends les scripts OwOs exécutables
+# - verrouille le compte root
+# - applique les droits sudoers (0440 exigé par sudo)
+# - crée les groupes maintenance et helpdesk
+
+set -e
+
+chmod 0755 /usr/local/bin/uu /usr/local/bin/ii /usr/local/bin/rr /usr/local/bin/ss /usr/local/bin/nn \
+           /usr/local/bin/info-pc /usr/local/bin/owos-score /usr/local/bin/owos-questionnaire \
+           /usr/local/bin/owos-apply /usr/local/bin/owos-first-run 2>/dev/null || true
+
+# sudo exige 0440 pour les fichiers de /etc/sudoers.d
+chmod 0440 /etc/sudoers.d/owos
+chown root:root /etc/sudoers.d/owos
+
+# Validation sudoers avant la fin du build (le build échoue si le fichier est invalide)
+if command -v visudo >/dev/null 2>&1; then
+    visudo -cf /etc/sudoers.d/owos
+fi
+
+# Groupes des profils de droits
+groupadd -f maintenance
+groupadd -f helpdesk
+
+# Compte root verrouillé (les interventions passent par sudo)
+passwd -l root
+
+# Répertoires d'état OwOs
+mkdir -p /var/lib/owos
+touch /var/log/owos.log
+chmod 0644 /var/log/owos.log

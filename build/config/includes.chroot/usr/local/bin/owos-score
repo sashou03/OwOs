@@ -1,0 +1,145 @@
+#!/bin/bash
+# owos-score - Moteur de score OwOs
+# Exclut les environnements sous les seuils matériels, score selon le questionnaire,
+# classe et écrit la recommandation (bureau principal + 2 alternatives).
+# Usage : owos-score [--hw <fichier>] [--answers <fichier>] [--out <fichier>] [--print]
+
+set -u
+
+HW="/var/lib/owos/hwinfo.json"
+ANSWERS="/etc/owos/answers.conf"
+OUT="/var/lib/owos/recommendation.json"
+CATALOG="/etc/owos/env-catalog.ini"
+PRINT=0
+
+for arg in "$@"; do
+    case "$arg" in
+        --hw) HW="$2"; shift 2 ;;
+        --answers) ANSWERS="$2"; shift 2 ;;
+        --out) OUT="$2"; shift 2 ;;
+        --catalog) CATALOG="$2"; shift 2 ;;
+        --print) PRINT=1 ;;
+    esac
+done
+
+if [ ! -f "$HW" ]; then
+    echo "[ERREUR] Pas de relevé matériel ($HW). Lancez d'abord : info-pc" >&2
+    exit 1
+fi
+if [ ! -f "$CATALOG" ]; then
+    echo "[ERREUR] Catalogue introuvable : $CATALOG" >&2
+    exit 1
+fi
+
+# Valeurs matérielles depuis le JSON (JSON simple, une clé par ligne)
+RAM_MIB=$(sed -n 's/.*"ram_mib": *\([0-9]*\).*/\1/p' "$HW")
+CORES=$(sed -n 's/.*"cpu_cores": *\([0-9]*\).*/\1/p' "$HW")
+DISK_TYPE=$(sed -n 's/.*"disk_type": *"\([^"]*\)".*/\1/p' "$HW")
+
+# Valeurs du questionnaire (key=value, ignores les commentaires)
+if [ -f "$ANSWERS" ]; then
+    USAGE=$(grep '^usage=' "$ANSWERS" | cut -d= -f2)
+    HABITUDE=$(grep '^habitude=' "$ANSWERS" | cut -d= -f2)
+    ACCESS=$(grep '^accessibilite=' "$ANSWERS" | cut -d= -f2)
+    JEU=$(grep '^jeu=' "$ANSWERS" | cut -d= -f2)
+    MULTIMEDIA=$(grep '^multimedia=' "$ANSWERS" | cut -d= -f2)
+    DEV=$(grep '^developpement=' "$ANSWERS" | cut -d= -f2)
+    ADMIN=$(grep '^administration=' "$ANSWERS" | cut -d= -f2)
+else
+    USAGE=""; HABITUDE=""; ACCESS="none"; JEU="non"; MULTIMEDIA="non"; DEV="non"; ADMIN="non"
+fi
+
+# Calcul par environnement
+# awk parse le catalogue en sections [id]
+RESULT=$(awk -v ram="$RAM_MIB" -v cores="$CORES" -v disk="$DISK_TYPE" \
+    -v usage="$USAGE" -v habitude="$HABITUDE" -v access="$ACCESS" \
+    -v jeu="$JEU" -v multimedia="$MULTIMEDIA" -v dev="$DEV" -v admin="$ADMIN" '
+    function score(id) {
+        s = 0
+        # usage principal + usages cochés
+        if (usage != "") s += val[id ".usage_" usage]
+        if (jeu == "oui") s += val[id ".usage_jeu"]
+        if (multimedia == "oui") s += val[id ".usage_multimedia"]
+        if (dev == "oui") s += val[id ".usage_dev"]
+        if (admin == "oui") s += val[id ".usage_admin"]
+        # habitude
+        if (habitude != "") s += val[id ".habitude_" habitude]
+        # accessibilité
+        if (access == "grands_caracteres") s += val[id ".accessibilite_grands_caracteres"]
+        if (access == "synthese_vocale") s += val[id ".accessibilite_synthese_vocale"]
+        # disque
+        if (disk == "ssd") s += val[id ".bonus_ssd"]
+        if (disk == "hdd") s += val[id ".malus_hdd"]
+        return s
+    }
+    /^\[/ {
+        gsub(/[\[\]]/, "")
+        id = $0
+        order[++n] = id
+        next
+    }
+    /=/ {
+        split($0, a, "=")
+        key = a[1]; v = a[2]
+        if (key == "min_ram_mib") { min[id "_ram"] = v; next }
+        if (key == "min_cores") { min[id "_cores"] = v; next }
+        if (key == "nom") { nom[id] = v; next }
+        val[id "." key] = v
+    }
+    END {
+        # exclusion par seuils materiels (min connues apres lecture du fichier)
+        for (i = 1; i <= n; i++) {
+            e = order[i]
+            if (ram+0 < min[e "_ram"]+0 || cores+0 < min[e "_cores"]+0) excl[e] = 1
+        }
+        # tri par score decroissant
+        for (i = 1; i <= n; i++) {
+            best = ""; best_sc = -999999
+            for (j = 1; j <= n; j++) {
+                cand = order[j]
+                if (done[cand]) continue
+                if (excl[cand]) continue
+                sc = score(cand)
+                if (sc > best_sc) { best = cand; best_sc = sc }
+            }
+            if (best == "") break
+            done[best] = 1
+            printf "%s %s %d\n", best, nom[best], best_sc
+        }
+        for (i = 1; i <= n; i++) {
+            if (excl[order[i]] && !done[order[i]]) printf "EXCLU %s %s\n", order[i], nom[order[i]]
+        }
+    }' "$CATALOG")
+
+# Construire la recommandation JSON
+MAIN_ID=$(echo "$RESULT" | awk '$1 != "EXCLU" {print $1; exit}')
+ALT1=$(echo "$RESULT" | awk '$1 != "EXCLU" {print $1}' | sed -n '2p')
+ALT2=$(echo "$RESULT" | awk '$1 != "EXCLU" {print $1}' | sed -n '3p')
+
+RANKING=$(echo "$RESULT" | tr '\n' ';')
+
+TS=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+RECO=$(cat <<EOF
+{
+  "version": 1,
+  "timestamp": "$TS",
+  "main": "${MAIN_ID:-none}",
+  "alternatives": ["${ALT1:-none}", "${ALT2:-none}"],
+  "ranking": "$RANKING",
+  "hw": {"ram_mib": $RAM_MIB, "cores": $CORES, "disk": "$DISK_TYPE"}
+}
+EOF
+)
+
+if [ -d "$(dirname "$OUT")" ] && [ -w "$(dirname "$OUT")" ]; then
+    printf '%s\n' "$RECO" > "$OUT"
+fi
+
+if [ "$PRINT" = "1" ] || [ ! -f "$OUT" ]; then
+    echo "===== Classement OwOs ====="
+    echo "$RESULT"
+    echo ""
+    echo "Bureau principal recommandé : $MAIN_ID"
+    echo "Alternatives : $ALT1, $ALT2"
+    echo "Recommandation : $OUT"
+fi

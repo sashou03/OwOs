@@ -1,0 +1,54 @@
+#!/bin/bash
+# owos-apply - Applique la recommandation : installe l'environnement + le profil de logiciels
+# Usage : owos-apply [--env gnome] [--profile bureautique]
+# Sans arguments : lit la recommandation et les réponses du questionnaire.
+# Doit être lancé avec sudo. Journal : /var/log/owos.log
+
+set -u
+
+ANSWERS="/etc/owos/answers.conf"
+RECO="/var/lib/owos/recommendation.json"
+ENV=""
+PROFILE=""
+
+for arg in "$@"; do
+    case "$arg" in
+        --env) ENV="$2"; shift 2 ;;
+        --profile) PROFILE="$2"; shift 2 ;;
+    esac
+done
+
+[ "$(id -u)" != "0" ] && { echo "Ce script doit être lancé avec sudo : sudo owos-apply" >&2; exit 1; }
+
+owos_log() {
+    echo "$(date '+%Y-%m-%d %H:%M:%S') [owos-apply] $*" >> /var/log/owos.log
+}
+
+if [ -z "$ENV" ] && [ -f "$RECO" ]; then
+    ENV=$(sed -n 's/.*"main": *"\([^"]*\)".*/\1/p' "$RECO")
+fi
+if [ -z "$PROFILE" ] && [ -f "$ANSWERS" ]; then
+    PROFILE=$(grep '^profil=' "$ANSWERS" | cut -d= -f2)
+fi
+
+# Tâche d'installation par environnement (tâches Debian standard)
+case "$ENV" in
+    gnome) TASK="task-gnome-desktop" ;;
+    xfce) TASK="task-xfce-desktop" ;;
+    lxqt) TASK="task-lxqt-desktop" ;;
+    mate) TASK="task-mate-desktop" ;;
+    none|"") TASK="task-gnome-desktop" ;;
+    *) echo "[ERREUR] Environnement inconnu : $ENV" >&2; exit 1 ;;
+esac
+
+owos_log "installation environnement $ENV ($TASK), profil $PROFILE"
+apt-get -y install "$TASK"
+
+if [ -n "$PROFILE" ] && [ -f "/etc/owos/profiles/$PROFILE.list" ]; then
+    PKGS=$(grep -v '^#' "/etc/owos/profiles/$PROFILE.list" | grep -v '^$' | tr '\n' ' ')
+    owos_log "installation profil $PROFILE : $PKGS"
+    apt-get -y install $PKGS
+fi
+
+owos_log "application terminee"
+echo "Environnement $ENV installé, profil $PROFILE appliqué."

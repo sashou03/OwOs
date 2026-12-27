@@ -1,0 +1,9 @@
+# Profil administration réseau - un seul logiciel par usage
+# Utilisé par owos-apply : apt-get install @/etc/owos/profiles/admin-reseau.list
+
+nmap
+tcpdump
+net-tools
+ansible
+openssh-client
+bind-utils

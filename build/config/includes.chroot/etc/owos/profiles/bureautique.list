@@ -1,0 +1,10 @@
+# Profil bureautique - un seul logiciel par usage
+# Utilisé par owos-apply : apt-get install @/etc/owos/profiles/bureautique.list
+
+libreoffice
+libreoffice-writer
+libreoffice-calc
+libreoffice-impress
+thunderbird
+evince
+gnome-calculator

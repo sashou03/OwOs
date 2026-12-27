@@ -1,0 +1,15 @@
+# OwOs - droits sudo par profil
+# Validation obligatoire : visudo -cf /etc/sudoers.d/owos
+# Le compte root est verrouillé par le preseed (root verrouillé dans l'ISO).
+# NOPASSWD limité à des commandes précises, pas aux shells.
+
+# Groupe maintenance : commandes de paquets simplifiées
+%maintenance ALL=(root) NOPASSWD: /usr/local/bin/uu, /usr/local/bin/ii, /usr/local/bin/rr, /usr/local/bin/nn, /usr/local/bin/owos-apply
+
+# Groupe helpdesk : diagnostic matériel et aide, sans mot de passe
+%helpdesk ALL=(root) NOPASSWD: /usr/local/bin/info-pc, /usr/local/bin/owos-questionnaire, /usr/local/bin/owos-first-run
+
+# Journalisation des commandes sudo (syslog, facility local1)
+Defaults    syslog=local1
+Defaults    log_input, log_output
+Defaults    iologfile="/var/log/sudo-io/%{user}"

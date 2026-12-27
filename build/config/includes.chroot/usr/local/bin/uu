@@ -1,0 +1,33 @@
+#!/bin/bash
+# uu - mise à jour simple : apt update puis apt upgrade
+# Usage : uu [-y] [-s]   (-s = simulation, rien n'est installé)
+# Journal : /var/log/owos.log
+
+set -u
+YES=""
+SIM=0
+
+for a in "$@"; do
+    case "$a" in
+        -y) YES="-y" ;;
+        -s) SIM=1 ;;
+        *) echo "uu : option inconnue '$a' (uu -h)" >&2; exit 1 ;;
+    esac
+done
+
+owos_log() {
+    if [ -w /var/log/owos.log ]; then
+        echo "$(date '+%Y-%m-%d %H:%M:%S') [uu] $*" >> /var/log/owos.log
+    fi
+}
+
+owos_log "demarrage args=$*"
+
+apt-get update
+if [ "$SIM" = 1 ]; then
+    apt-get -s upgrade $YES
+    owos_log "simulation terminee"
+else
+    apt-get upgrade $YES
+    owos_log "upgrade termine"
+fi

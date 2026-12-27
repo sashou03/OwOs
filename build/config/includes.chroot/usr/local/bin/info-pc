@@ -1,0 +1,132 @@
+#!/bin/bash
+# info-pc - Diagnostic matériel OwOs
+# Produit un JSON de description du poste (RAM, CPU, cœurs, GPU, disque, écran tactile)
+# Usage : info-pc [--json <fichier>] [--lisible]
+# Le JSON est la base du questionnaire et du moteur de score.
+
+set -u
+
+JSON_OUT="/var/lib/owos/hwinfo.json"
+LISIBLE=0
+
+for arg in "$@"; do
+    case "$arg" in
+        --json) JSON_OUT="$2"; shift 2 ;;
+        --lisible) LISIBLE=1 ;;
+    esac
+done
+
+# ---------- CPU ----------
+CPU_MODEL="inconnu"
+if [ -r /proc/cpuinfo ]; then
+    CPU_MODEL=$(grep -m1 -E '^model name' /proc/cpuinfo | cut -d: -f2- | sed 's/^ *//; s/ *$//')
+    [ -z "$CPU_MODEL" ] && CPU_MODEL="inconnu"
+fi
+CPU_CORES=$(nproc 2>/dev/null || grep -c -E '^processor' /proc/cpuinfo)
+
+# ---------- RAM (en MiB) ----------
+RAM_MIB=0
+if [ -r /proc/meminfo ]; then
+    RAM_KIB=$(awk '/^MemTotal:/ {print $2}' /proc/meminfo)
+    RAM_MIB=$((RAM_KIB / 1024))
+fi
+
+# ---------- GPU ----------
+GPU="inconnu"
+if command -v lspci >/dev/null 2>&1; then
+    GPU=$(lspci 2>/dev/null | grep -i -E 'VGA|Display|3D' | head -n1 | sed 's/^[^:]*: //')
+    [ -z "$GPU" ] && GPU="inconnu"
+else
+    # Fallback sans lspci : étiquette du périphérique DRM
+    for card in /sys/class/drm/card0/device/device/label /sys/class/drm/card0/device/label; do
+        if [ -r "$card" ]; then
+            GPU=$(sed 's/ *$//' "$card")
+            break
+        fi
+    done
+fi
+
+# ---------- Disque : type (ssd/hdd), taille ----------
+# Le disque retenu est le plus grand ; les removable sont signalés et exclus du choix
+DISK_TYPE="inconnu"
+DISK_SIZE_GIB=0
+DISK_MODEL="inconnu"
+REMOVABLE=0
+for dev in /sys/block/*; do
+    name=$(basename "$dev")
+    # ignorer les loop, ram, zram
+    case "$name" in loop*|ram*|zram*) continue ;; esac
+    [ -r "$dev/size" ] || continue
+    sectors=$(cat "$dev/size")
+    gib=$((sectors * 512 / 1024 / 1024 / 1024))
+    if [ "$gib" -gt "$DISK_SIZE_GIB" ]; then
+        DISK_SIZE_GIB=$gib
+        if [ -r "$dev/queue/rotational" ]; then
+            rot=$(cat "$dev/queue/rotational")
+            if [ "$rot" = "0" ]; then DISK_TYPE="ssd"; else DISK_TYPE="hdd"; fi
+        fi
+        if [ -r "$dev/device/model" ]; then
+            DISK_MODEL=$(cat "$dev/device/model" | sed 's/ *$')
+        fi
+        if [ -r "$dev/removable" ] && [ "$(cat "$dev/removable")" = "1" ]; then REMOVABLE=1; fi
+    fi
+done
+
+# ---------- Écran tactile ----------
+TOUCH=0
+for d in /sys/class/input/*/device/device; do
+    [ -r "$d" ] || continue
+    # bits 0-3 de l'événement capabilities incluent MSCROLL/abs axes tactiles
+    cap=$(cat "$d" 2>/dev/null | head -n1)
+    if echo "$cap" | grep -qi 'touchscreen' 2>/dev/null; then TOUCH=1; fi
+done
+if [ "$TOUCH" = "0" ] && command -v xinput >/dev/null 2>&1; then
+    if xinput list 2>/dev/null | grep -i -E 'touch|screen' >/dev/null; then TOUCH=1; fi
+fi
+
+# ---------- Échappement JSON simple ----------
+json_escape() {
+    printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'
+}
+
+CPU_MODEL_E=$(json_escape "$CPU_MODEL")
+GPU_E=$(json_escape "$GPU")
+DISK_MODEL_E=$(json_escape "$DISK_MODEL")
+TS=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+
+JSON=$(cat <<EOF
+{
+  "version": 1,
+  "timestamp": "$TS",
+  "cpu_model": "$CPU_MODEL_E",
+  "cpu_cores": $CPU_CORES,
+  "ram_mib": $RAM_MIB,
+  "gpu": "$GPU_E",
+  "disk_type": "$DISK_TYPE",
+  "disk_size_gib": $DISK_SIZE_GIB,
+  "disk_model": "$DISK_MODEL_E",
+  "removable": $REMOVABLE,
+  "touchscreen": $TOUCH
+}
+EOF
+)
+
+# Écriture du JSON (silencieuse si le répertoire cible n'existe pas, ex. user-space)
+if [ -d "$(dirname "$JSON_OUT")" ] && [ -w "$(dirname "$JSON_OUT")" ]; then
+    printf '%s\n' "$JSON" > "$JSON_OUT"
+fi
+
+if [ "$LISIBLE" = "1" ]; then
+    echo "===== Diagnostic OwOs ====="
+    printf '%-14s %s\n' "CPU" "$CPU_MODEL"
+    printf '%-14s %s\n' "Cœurs" "$CPU_CORES"
+    printf '%-14s %s MiB\n' "RAM" "$RAM_MIB"
+    printf '%-14s %s\n' "GPU" "$GPU"
+    printf '%-14s %s (%s GiB)\n' "Disque" "$DISK_TYPE" "$DISK_SIZE_GIB"
+    printf '%-14s %s\n' "Modèle" "$DISK_MODEL"
+    if [ "$REMOVABLE" = "1" ]; then printf '%-14s %s\n' "Support" "amovible (cle/SD)"; fi
+    if [ "$TOUCH" = "1" ]; then printf '%-14s %s\n' "Écran" "tactile détecté"; else printf '%-14s %s\n' "Écran" "non tactile"; fi
+    echo "JSON : $JSON_OUT"
+else
+    printf '%s\n' "$JSON"
+fi

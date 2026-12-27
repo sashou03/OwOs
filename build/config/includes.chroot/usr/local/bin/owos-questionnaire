@@ -1,0 +1,110 @@
+#!/bin/bash
+# owos-questionnaire - Questionnaire OwOs (10 questions)
+# Collecte usage, habitudes et accessibilité, enregistre les réponses, puis lance le score.
+# Usage : owos-questionnaire [--non-interactive]
+# Sortie : /etc/owos/answers.conf
+
+set -u
+
+ANSWERS="/etc/owos/answers.conf"
+INTERACTIVE=1
+command -v whiptail >/dev/null 2>&1 || INTERACTIVE=0
+
+for arg in "$@"; do
+    case "$arg" in
+        --non-interactive) INTERACTIVE=0 ;;
+    esac
+done
+
+# ask_choice <titre> <défaut> <item1> <item2> ...  -> echo valeur choisie
+ask_choice() {
+    title="$1"; default="$2"; shift 2
+    if [ "$INTERACTIVE" = "1" ]; then
+        args=()
+        for item in "$@"; do
+            if [ "$item" = "$default" ]; then st=ON; else st=OFF; fi
+            args+=("$item" "$item" "$st")
+        done
+        sel=$(whiptail --title "$title" --radiolist "Choisissez :" 15 60 $(( $# )) "${args[@]}" 3>&1 1>&2 2>&3)
+        echo "${sel:-$default}"
+    else
+        read -r -p "$title ($default, $(IFS=/; echo "$*")) > " ans
+        echo "${ans:-$default}"
+    fi
+}
+
+# ask_yesno <titre> -> echo oui / non
+ask_yesno() {
+    title="$1"
+    if [ "$INTERACTIVE" = "1" ]; then
+        if whiptail --title "$title" --yesno "Oui ou Non ?" 10 40; then echo oui; else echo non; fi
+    else
+        read -r -p "$title (oui/non) > " ans
+        echo "${ans:-non}"
+    fi
+}
+
+mkdir -p "$(dirname "$ANSWERS")" 2>/dev/null
+
+echo "Questionnaire OwOs - aide à choisir votre environnement"
+echo "10 questions, environ 2 minutes."
+
+# Q1 : usage principal
+USAGE=$(ask_choice "Q1 Usage principal" "bureautique" bureautique web developpement multimedia administration)
+
+# Q2 : environnement familier
+HABITUDE=$(ask_choice "Q2 Environnement familier" "windows" macos windows linux_terminal aucun)
+case "$HABITUDE" in
+    linux_terminal) HABITUDE="terminal" ;;
+    aucun) HABITUDE="windows" ;;
+esac
+
+# Q3-Q6 : usages secondaires
+JEU=$(ask_yesno "Q3 Jeux")
+MULTIMEDIA=$(ask_yesno "Q4 Musique, vidéos, photos")
+DEV=$(ask_yesno "Q5 Programmation")
+ADMIN=$(ask_yesno "Q6 Serveurs et réseau")
+
+# Q7 : accessibilité
+ACCESS=$(ask_choice "Q7 Accessibilité" "none" none grands_caracteres synthese_vocale)
+
+# Q8 : fréquence des mises à jour
+UPDATES=$(ask_choice "Q8 Fréquence des mises à jour" "mensuel" hebdo mensuel ponctuel)
+
+# Q9 : niveau d'expérience
+LEVEL=$(ask_choice "Q9 Votre niveau" "debutant" debutant intermediaire)
+
+# Q10 : canal de support (collecté pour l'aide, non utilisé dans le score)
+SUPPORT=$(ask_choice "Q10 Support préféré" "glpi" glpi email)
+
+cat > "$ANSWERS" <<EOF
+# Réponses au questionnaire OwOs
+usage=$USAGE
+habitude=$HABITUDE
+jeu=$JEU
+multimedia=$MULTIMEDIA
+developpement=$DEV
+administration=$ADMIN
+accessibilite=$ACCESS
+updates=$UPDATES
+niveau=$LEVEL
+support=$SUPPORT
+EOF
+
+# Profil de logiciels par usage principal (un seul profil par défaut)
+case "$USAGE" in
+    bureautique) PROFIL="bureautique" ;;
+    web) PROFIL="multimedia" ;;
+    developpement) PROFIL="developpement" ;;
+    multimedia) PROFIL="multimedia" ;;
+    administration) PROFIL="admin-reseau" ;;
+    jeu) PROFIL="jeu" ;;
+    *) PROFIL="bureautique" ;;
+esac
+echo "profil=$PROFIL" >> "$ANSWERS"
+
+echo ""
+echo "Réponses enregistrées dans $ANSWERS"
+
+# Moteur de score
+owos-score --answers "$ANSWERS" --print

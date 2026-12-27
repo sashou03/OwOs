@@ -1,0 +1,7 @@
+# Profil jeu - un seul logiciel par usage
+# steam est dans non-free ; le dépôt OwOs l'assume comme exception validée par l'entreprise.
+# Utilisé par owos-apply : apt-get install @/etc/owos/profiles/jeu.list
+
+steam
+lutris
+mesa-utils

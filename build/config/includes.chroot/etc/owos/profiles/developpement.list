@@ -1,0 +1,9 @@
+# Profil développement - un seul logiciel par usage
+# Utilisé par owos-apply : apt-get install @/etc/owos/profiles/developpement.list
+
+git
+vim
+python3
+nodejs
+npm
+gnome-builder

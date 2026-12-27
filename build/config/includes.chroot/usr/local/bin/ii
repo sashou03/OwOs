@@ -1,0 +1,17 @@
+#!/bin/bash
+# ii - installation de paquets : apt-get install
+# Usage : ii <paquet>...   exemple : ii vlc gimp
+# Journal : /var/log/owos.log
+
+set -u
+[ $# -lt 1 ] && { echo "Usage : ii <paquet>..." >&2; exit 1; }
+
+owos_log() {
+    if [ -w /var/log/owos.log ]; then
+        echo "$(date '+%Y-%m-%d %H:%M:%S') [ii] $*" >> /var/log/owos.log
+    fi
+}
+
+owos_log "installation: $*"
+apt-get -y install "$@"
+owos_log "installation terminee: $*"

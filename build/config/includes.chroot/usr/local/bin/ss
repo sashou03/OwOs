@@ -1,0 +1,8 @@
+#!/bin/bash
+# ss - recherche dans les paquets : apt-cache search
+# Usage : ss <mot-cle>   exemple : ss editeur video
+
+set -u
+[ $# -lt 1 ] && { echo "Usage : ss <mot-cle>" >&2; exit 1; }
+
+apt-cache search "$@"

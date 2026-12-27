@@ -1,0 +1,14 @@
+#!/bin/bash
+# nn - nettoyage : apt-get autoremove puis apt-get clean
+# Journal : /var/log/owos.log
+
+owos_log() {
+    if [ -w /var/log/owos.log ]; then
+        echo "$(date '+%Y-%m-%d %H:%M:%S') [nn] $*" >> /var/log/owos.log
+    fi
+}
+
+owos_log "nettoyage demarre"
+apt-get -y autoremove
+apt-get clean
+owos_log "nettoyage termine"

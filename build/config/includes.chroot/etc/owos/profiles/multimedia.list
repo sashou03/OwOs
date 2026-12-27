@@ -1,0 +1,8 @@
+# Profil multimédia - un seul logiciel par usage
+# Utilisé par owos-apply : apt-get install @/etc/owos/profiles/multimedia.list
+
+vlc
+gimp
+audacious
+kdenlive
+eog

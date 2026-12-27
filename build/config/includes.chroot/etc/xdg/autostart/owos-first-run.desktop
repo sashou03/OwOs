@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Assistant OwOs
+Comment=Questionnaire et choix de l'environnement au premier lancement
+Exec=x-terminal-emulator -e sudo /usr/local/bin/owos-first-run
+NoDisplay=false
+X-GNOME-Autostart-enabled=true
+Terminal=false

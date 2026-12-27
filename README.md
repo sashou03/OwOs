@@ -17,6 +17,10 @@ OwOs est une distribution Linux basée sur **Debian stable (Bookworm)** avec un 
 - ⚡ **Optimisé pour les performances** (indexation désactivée, animations limitées)
 - 💻 **Applications essentielles** : Firefox, VLC, outils bureautique
 - 🔧 **Utilisateur final** : idéal pour usage quotidien (web, multimédia, bureautique)
+- 🧩 **Détection matériel** : `info-pc` relevé CPU/RAM/GPU/disque enregistré en JSON
+- 📋 **Questionnaire + moteur de score** : choix de l'environnement (GNOME, XFCE, LXQt, MATE) selon le matériel et les habitudes
+- 🛠️ **Commandes simplifiées** : `uu` (mises à jour), `ii` (installer), `rr` (supprimer), `ss` (recherche), `nn` (nettoyage)
+- 🔐 **Droits sudo encadrés** : root verrouillé, commandes précises sans mot de passe pour les groupes `maintenance` et `helpdesk`
 
 ---
 
@@ -91,19 +95,77 @@ Remplacez `/dev/sdX` par votre clé USB (vérifiez avec `lsblk`).
 
 ---
 
+## 🛠️ Outils OwOs
+
+### Diagnostic matériel
+
+```bash
+info-pc            # version lisible
+info-pc --json     # écrit /var/lib/owos/hwinfo.json (cpu, cores, RAM, GPU, type de disque)
+```
+
+### Questionnaire et moteur de score
+
+```bash
+owos-questionnaire   # 10 questions (usage, habitudes, accessibilité)
+owos-score           # exclut les environnements sous les seuils, score et classement
+owos-apply           # installe l'environnement recommandé + le profil de logiciels
+owos-first-run       # assistant de premier lancement (détection + questionnaire + application)
+```
+
+Le catalogue des environnements et ses seuils se règlent dans `build/config/includes.chroot/etc/owos/env-catalog.ini` (un environnement = 1 section : `min_ram_mib`, `min_cores`, poids de score). Les listes de logiciels par profil sont dans `etc/owos/profiles/` (bureautique, multimedia, jeu, developpement, admin-reseau).
+
+### Commandes simplifiées
+
+| Commande | Rôle | Exemple |
+|---|---|---|
+| `uu` | `apt update` + `apt upgrade` | `sudo uu -y` |
+| `ii` | installation | `sudo ii vlc` |
+| `rr` | suppression | `sudo rr vlc` |
+| `ss` | recherche | `ss editeur video` |
+| `nn` | nettoyage (`autoremove` + `clean`) | `sudo nn` |
+
+Les commandes de modification écrivent dans `/var/log/owos.log`. `-s` sur `uu` simule sans rien installer.
+
+### Droits sudo
+
+Root est verrouillé dans l'ISO ; les interventions passent par `sudo`. `etc/sudoers.d/owos` donne `NOPASSWD` **uniquement** sur les commandes OwOs :
+
+- groupe `maintenance` : `uu`, `ii`, `rr`, `nn`, `owos-apply`
+- groupe `helpdesk` : `info-pc`, `owos-questionnaire`, `owos-first-run`
+
+Validation obligatoire après modification : `sudo visudo -cf /etc/sudoers.d/owos`.
+
+---
+
 ## 📚 Structure du projet
 
 ```
 OwOs/
 ├── build/
 │   └── config/
+│       ├── hooks/
+│       │   └── 100-owos-permissions.chroot      # chmod scripts, sudoers 0440, root verrouillé
 │       ├── package-lists/
-│       │   └── owos-desktop.list.chroot  # Liste des paquets GNOME
+│       │   └── owos-desktop.list.chroot         # Liste des paquets GNOME
 │       └── includes.chroot/
-│           └── etc/skel/.config/
-│               └── owos-setup.sh  # Config thème + dock
+│           ├── etc/
+│           │   ├── owos/env-catalog.ini         # Catalogue + seuils des environnements
+│           │   ├── owos/profiles/*.list         # Listes de logiciels par profil
+│           │   ├── sudoers.d/owos               # Droits sudo par profil
+│           │   ├── xdg/autostart/owos-first-run.desktop
+│           │   └── skel/.config/owos-setup.sh   # Config thème + dock
+│           └── usr/local/bin/
+│               ├── info-pc                      # Detection materiel -> JSON
+│               ├── owos-questionnaire           # Questionnaire 10 questions
+│               ├── owos-score                   # Moteur de score
+│               ├── owos-apply                   # Installation environnement + profil
+│               ├── owos-first-run               # Assistant premier lancement
+│               └── uu ii rr ss nn               # Commandes simplifiees
 ├── scripts/
-│   └── build.sh  # Script de build automatique
+│   ├── build.sh                     # Script de build automatique
+│   ├── install-windows-support.sh   # Installation Wine / WinApps
+│   └── wine.reg
 └── README.md
 ```
 
