@@ -36,7 +36,11 @@ Résultat des seuils : toute modification de `etc/owos/env-catalog.ini` doit êt
 - ☑️ `owos-score` : environnement sous le seuil RAM est exclu, recommandation écrite dans `/var/lib/owos/recommendation.json`
 - ☑️ Assistant premier lancement (autostart)
 - ☑️ Commandes : `sudo uu -s` (simulation, aucune installation), `sudo ii vlc`, `sudo rr vlc`, `ss vlc`, `sudo nn`
-- ☑️ Journal : `/var/log/owos.log` contient les lignes `[uu]`, `[ii]`, `[rr]`, `[nn]`
+- ☑️ Journal : `/var/log/owos.log` contient les lignes `[uu]`, `[ii]`, `[rr]`, `[nn]`, `[owos-apps]`
+- ☑️ Brave : `brave-browser` présent, `sources.list.d/brave.list` + clé signée, mise à jour avec `sudo uu`
+- ☑️ Flatpak : remote `artcraft-oci` visible avec `flatpak remotes` ; `sudo owos-apps --list` affiche les apps Craft
+- ☑️ `sudo owos-apps` installe WordCraft et MailCraft (à valider avec les IDs de la remote courante)
+- ☑️ `ncdu` démarre et mesure l'occupation disque
 - ☑️ Sudo : `sudo visudo -cf /etc/sudoers.d/owos` passe ; un utilisateur hors groupes demande le mot de passe ; `su - root` échoue (root verrouillé)
 - ☑️ Thème et dock conservés (`owos-setup.sh`)
 

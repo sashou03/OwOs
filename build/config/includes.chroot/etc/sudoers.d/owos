@@ -4,7 +4,7 @@
 # NOPASSWD limité à des commandes précises, pas aux shells.
 
 # Groupe maintenance : commandes de paquets simplifiées
-%maintenance ALL=(root) NOPASSWD: /usr/local/bin/uu, /usr/local/bin/ii, /usr/local/bin/rr, /usr/local/bin/nn, /usr/local/bin/owos-apply
+%maintenance ALL=(root) NOPASSWD: /usr/local/bin/uu, /usr/local/bin/ii, /usr/local/bin/rr, /usr/local/bin/nn, /usr/local/bin/owos-apply, /usr/local/bin/owos-apps
 
 # Groupe helpdesk : diagnostic matériel et aide, sans mot de passe
 %helpdesk ALL=(root) NOPASSWD: /usr/local/bin/info-pc, /usr/local/bin/owos-questionnaire, /usr/local/bin/owos-first-run

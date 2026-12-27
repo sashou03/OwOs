@@ -1,0 +1,25 @@
+#!/bin/bash
+# Hook live-build : dépôt Brave + installation de brave-browser
+# Brave n'est pas dans les dépôt Debian officiels -> on ajoute le dépôt officiel de Brave
+# (clé signée + ligne de source), puis on installe le paquet pendant la construction.
+# Brave est un navigateur open source (MPL), conforme à l'objectif "logiciels libres".
+
+set -e
+
+KEYRING=/usr/share/keyrings/brave-browser-stable-keyring.gpg
+SRC=/etc/apt/sources.list.d/brave.list
+
+mkdir -p "$(dirname "$KEYRING")" "$(dirname "$SRC")"
+
+if command -v curl >/dev/null 2>&1; then
+    curl -fsSL https://apt.brave.com/keys/brave-stable-key.gpg | gpg --dearmor -o "$KEYRING"
+else
+    wget -qO- https://apt.brave.com/keys/brave-stable-key.gpg | gpg --dearmor -o "$KEYRING"
+fi
+
+echo "deb [signed-by=$KEYRING arch=amd64] https://apt.brave.com/ stable main" > "$SRC"
+
+apt-get update
+apt-get -y install brave-browser
+
+# L'ISO embarque le dépôt : les mises à jour de Brave arrivent avec `uu`

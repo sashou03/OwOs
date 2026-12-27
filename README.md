@@ -21,6 +21,9 @@ OwOs est une distribution Linux basée sur **Debian stable (Bookworm)** avec un 
 - 📋 **Questionnaire + moteur de score** : choix de l'environnement (GNOME, XFCE, LXQt, MATE) selon le matériel et les habitudes
 - 🛠️ **Commandes simplifiées** : `uu` (mises à jour), `ii` (installer), `rr` (supprimer), `ss` (recherche), `nn` (nettoyage)
 - 🔐 **Droits sudo encadrés** : root verrouillé, commandes précises sans mot de passe pour les groupes `maintenance` et `helpdesk`
+- 🌐 **Brave** en plus de Firefox (dépôt officiel ajouté au build)
+- 📝 **Craft apps** : WordCraft (écriture de documents) et MailCraft (messagerie) installés via Flatpak (`sudo owos-apps`)
+- 📊 **ncdu** pour l'analyse d'espace disque
 
 ---
 
@@ -138,6 +141,20 @@ Validation obligatoire après modification : `sudo visudo -cf /etc/sudoers.d/owo
 
 ---
 
+## 🌐 Brave et applications Craft
+
+- **Brave** : le dépôt officiel de Brave est ajouté par le hook `200-owos-brave.chroot` (clé signée + ligne `sources.list.d`), le paquet `brave-browser` est installé au build. Les mises à jour arrivent avec `uu`.
+- **Craft apps** (WordCraft pour l'écriture de documents, MailCraft pour les mails, open source) : la remote Flatpak ArtCraft est enregistrée au build par le hook `300-owos-craft.chroot` (`/etc/flatpak/remotes.d`). L'installation se fait au premier lancement :
+
+```bash
+sudo owos-apps --list      # voir les applications disponibles
+sudo owos-apps             # installe WordCraft, MailCraft et le launcher
+```
+
+`owos-apps` journalise dans `/var/log/owos.log` et est dans la liste NOPASSWD du groupe `maintenance`. MailCraft existe aussi en snap (`lunacd-mailcraft`) : la commande l'installe si snapd est présent.
+
+---
+
 ## 📚 Structure du projet
 
 ```
@@ -145,7 +162,9 @@ OwOs/
 ├── build/
 │   └── config/
 │       ├── hooks/
-│       │   └── 100-owos-permissions.chroot      # chmod scripts, sudoers 0440, root verrouillé
+│       │   ├── 100-owos-permissions.chroot      # chmod scripts, sudoers 0440, root verrouillé
+│       │   ├── 200-owos-brave.chroot            # dépôt Brave + installation brave-browser
+│       │   └── 300-owos-craft.chroot            # remote Flatpak ArtCraft (Craft apps)
 │       ├── package-lists/
 │       │   └── owos-desktop.list.chroot         # Liste des paquets GNOME
 │       └── includes.chroot/
@@ -161,6 +180,7 @@ OwOs/
 │               ├── owos-score                   # Moteur de score
 │               ├── owos-apply                   # Installation environnement + profil
 │               ├── owos-first-run               # Assistant premier lancement
+│               ├── owos-apps                    # Installation Craft apps (Flatpak)
 │               └── uu ii rr ss nn               # Commandes simplifiees
 ├── scripts/
 │   ├── build.sh                     # Script de build automatique

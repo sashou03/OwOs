@@ -1,0 +1,71 @@
+#!/bin/bash
+# owos-apps - Installe les applications Craft (WordCraft, MailCraft) depuis le dépôt ArtCraft
+# La remote `artcraft-oci` est enregistrée au build par le hook 300-owos-craft.chroot.
+# Usage : owos-apps [--craft] [--launcher] [--list]
+# Lancer avec sudo pour une installation système : sudo owos-apps --craft
+
+set -u
+
+REMOTE=artcraft-oci
+MODE=craft
+LIST_ONLY=0
+
+for arg in "$@"; do
+    case "$arg" in
+        --craft) MODE=craft ;;
+        --launcher) MODE=launcher ;;
+        --list) LIST_ONLY=1 ;;
+    esac
+done
+
+owos_log() {
+    if [ -w /var/log/owos.log ]; then
+        echo "$(date '+%Y-%m-%d %H:%M:%S') [owos-apps] $*" >> /var/log/owos.log
+    fi
+}
+
+command -v flatpak >/dev/null 2>&1 || { echo "[ERREUR] flatpak n'est pas installé." >&2; exit 1; }
+
+# Reprendre la remote si elle manque (rebuild sans hook, remote supprimée)
+if ! flatpak remotes --columns=name 2>/dev/null | grep -q "^$REMOTE"; then
+    flatpak remote-add --if-not-exists "$REMOTE" https://getartcraft.com/artcraft-oci.flatpakrepo
+fi
+
+if [ "$LIST_ONLY" = "1" ]; then
+    flatpak remote-ls "$REMOTE"
+    exit 0
+fi
+
+# Installation système si root, sinon installation utilisateur
+TARGET="--user"
+[ "$(id -u)" = "0" ] && TARGET="--system"
+
+# Candidats : traitement de texte WordCraft, messagerie MailCraft
+# Les identifiants Flatpak évoluent : on teste les IDs connus et on installe ceux qui existent
+CANDIDATES="ai.storyteller.wordcraft io.github.billsecond.mailcraft ai.storyteller.artcraft-launcher"
+
+INSTALLED=""
+for app in $CANDIDATES; do
+    if flatpak remote-ls "$REMOTE" 2>/dev/null | grep -q "$app"; then
+        owos_log "installation $app ($TARGET)"
+        if flatpak install -y "$TARGET" "$REMOTE" "$app"; then
+            INSTALLED="$INSTALLED $app"
+        else
+            echo "[ERREUR] échec d'installation de $app" >&2
+        fi
+    else
+        echo "$app absent de la remote $REMOTE (vérifier avec owos-apps --list)" >&2
+    fi
+done
+
+# MailCraft est aussi publié en snap (alternative)
+if command -v snap >/dev/null 2>&1 && [ "$(id -u)" = "0" ]; then
+    if snap find mailcraft 2>/dev/null | grep -q lunacd-mailcraft; then
+        owos_log "installation snap lunacd-mailcraft"
+        snap install lunacd-mailcraft
+    fi
+fi
+
+owos_log "applications installées : $INSTALLED"
+echo "Applications installées :$INSTALLED"
+echo "Lancement : wordcraft / mailcraft depuis le menu, ou flatpak run <app-id>"

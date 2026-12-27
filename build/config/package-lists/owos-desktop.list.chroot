@@ -36,3 +36,10 @@ pciutils
 usbutils
 sudo
 
+# Utilitaires : analyse de disque (ncdu), navigateur Brave (dépôt ajouté par le hook 200-owos-brave)
+ncdu
+brave-browser
+
+# Applications Craft (WordCraft, MailCraft) : flatpak + remote ArtCraft (hook 300-owos-craft)
+flatpak
+

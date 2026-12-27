@@ -1,0 +1,21 @@
+#!/bin/bash
+# Hook live-build : enregistre le dépôt Flatpak ArtCraft (Craft apps) au niveau système
+# ArtCraft publie ses applications open source (WordCraft, MailCraft, ...) via une remote OCI.
+# L'installation des applications se fait au premier lancement avec : sudo owos-apps
+
+set -e
+
+REMOTES_DIR=/etc/flatpak/remotes.d
+REMOTE_URL=https://getartcraft.com/artcraft-oci.flatpakrepo
+
+mkdir -p "$REMOTES_DIR"
+if command -v curl >/dev/null 2>&1; then
+    curl -fsSL "$REMOTE_URL" -o "$REMOTES_DIR/artcraft-oci.flatpakrepo"
+else
+    wget -qO "$REMOTES_DIR/artcraft-oci.flatpakrepo" "$REMOTE_URL"
+fi
+
+# Déclarer la remote système si flatpak est présent dans la chroot
+if command -v flatpak >/dev/null 2>&1; then
+    flatpak remote-add --system --if-not-exists artcraft-oci "$REMOTE_URL"
+fi

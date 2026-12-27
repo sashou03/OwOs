@@ -20,10 +20,26 @@ L'assistant se relance à tout moment : `sudo owos-first-run`.
 | `rr vlc` | Supprime des logiciels |
 | `ss editeur video` | Cherche des logiciels |
 | `nn` | Nettoyage : supprime les paquets devenus inutiles et vide le cache |
+| `ncdu` | Analyse l'espace disque (navigation dans les dossiers) |
 
 Pour les opérations qui modifient le système : `sudo uu -y`, `sudo ii <logiciel>`, `sudo rr <logiciel>`, `sudo nn`.
 
 Le journal des opérations est dans `/var/log/owos.log`.
+
+## Navigateur
+
+Deux navigateurs sont livrés : **Firefox ESR** (par défaut) et **Brave**. Brave vient du dépôt officiel de Brave, ajouté dans l'ISO : les mises à jour de Brave se font avec `sudo uu`.
+
+## Écrire des documents et envoyer des mails (Craft apps)
+
+WordCraft (traitement de texte) et MailCraft (messagerie) sont des applications open source installées depuis le dépôt Flatpak ArtCraft enregistré dans l'ISO :
+
+```bash
+sudo owos-apps --list   # applications disponibles
+sudo owos-apps          # installe WordCraft, MailCraft et le launcher
+```
+
+Après installation, elles apparaissent dans le menu. MailCraft est aussi disponible en snap (`sudo snap install lunacd-mailcraft`). L'installation est journalisée dans `/var/log/owos.log`.
 
 ## Diagnostic matériel
 
