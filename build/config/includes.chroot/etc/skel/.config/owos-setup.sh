@@ -25,6 +25,9 @@ gnome-extensions enable dash-to-dock@micxgx.gmail.com
 gsettings set org.gnome.desktop.background picture-uri 'file:///usr/share/backgrounds/gnome/adwaita-day.jpg'
 gsettings set org.gnome.desktop.background picture-uri-dark 'file:///usr/share/backgrounds/gnome/adwaita-day.jpg'
 
+# Navigateur par défaut : Brave
+xdg-settings set default-web-browser brave-browser.desktop 2>/dev/null || true
+
 # Performance - Désactiver animations lourdes
 gsettings set org.gnome.desktop.interface enable-animations false
 

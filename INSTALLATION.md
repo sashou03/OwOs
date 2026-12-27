@@ -229,10 +229,11 @@ htop
 ```
 
 #### Applications préinstallées :
-- ☑️ Firefox
+- ☑️ Brave (navigateur par défaut)
 - ☑️ VLC
 - ☑️ LibreOffice
 - ☑️ Outils bureautiques
+- ☑️ Craft apps installables avec `sudo owos-apps` (WordCraft, MailCraft)
 
 ---
 

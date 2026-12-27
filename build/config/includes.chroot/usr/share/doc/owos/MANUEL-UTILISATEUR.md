@@ -28,7 +28,7 @@ Le journal des opérations est dans `/var/log/owos.log`.
 
 ## Navigateur
 
-Deux navigateurs sont livrés : **Firefox ESR** (par défaut) et **Brave**. Brave vient du dépôt officiel de Brave, ajouté dans l'ISO : les mises à jour de Brave se font avec `sudo uu`.
+Le navigateur est **Brave** (version client standard, sans fonctionnalités entreprise). Il vient du dépôt officiel de Brave, ajouté dans l'ISO, et il est défini comme navigateur par défaut : les mises à jour se font avec `sudo uu`.
 
 ## Écrire des documents et envoyer des mails (Craft apps)
 

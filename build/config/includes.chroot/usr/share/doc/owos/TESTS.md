@@ -38,6 +38,7 @@ Résultat des seuils : toute modification de `etc/owos/env-catalog.ini` doit êt
 - ☑️ Commandes : `sudo uu -s` (simulation, aucune installation), `sudo ii vlc`, `sudo rr vlc`, `ss vlc`, `sudo nn`
 - ☑️ Journal : `/var/log/owos.log` contient les lignes `[uu]`, `[ii]`, `[rr]`, `[nn]`, `[owos-apps]`
 - ☑️ Brave : `brave-browser` présent, `sources.list.d/brave.list` + clé signée, mise à jour avec `sudo uu`
+- ☑️ Brave est le navigateur par défaut (`xdg-settings get default-web-browser` → `brave-browser.desktop`) ; Firefox n'est pas installé
 - ☑️ Flatpak : remote `artcraft-oci` visible avec `flatpak remotes` ; `sudo owos-apps --list` affiche les apps Craft
 - ☑️ `sudo owos-apps` installe WordCraft et MailCraft (à valider avec les IDs de la remote courante)
 - ☑️ `ncdu` démarre et mesure l'occupation disque

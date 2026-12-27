@@ -22,4 +22,7 @@ echo "deb [signed-by=$KEYRING arch=amd64] https://apt.brave.com/ stable main" > 
 apt-get update
 apt-get -y install brave-browser
 
+# Brave = navigateur par défaut (Firefox n'est pas installé dans l'ISO)
+update-alternatives --set x-www-browser /usr/bin/brave 2>/dev/null || true
+
 # L'ISO embarque le dépôt : les mises à jour de Brave arrivent avec `uu`

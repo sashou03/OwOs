@@ -11,17 +11,14 @@ OwOs est une distribution Linux basée sur **Debian stable (Bookworm)** avec un 
 
 ### ✨ Caractéristiques
 
-- 🎨 **Design flat moderne** avec thème clair par défaut
-- 📦 **GNOME minimal** (gnome-core) sans bloatware
-- 🐾 **Dock en bas** à la macOS (Dash to Dock préconfiguré)
 - ⚡ **Optimisé pour les performances** (indexation désactivée, animations limitées)
-- 💻 **Applications essentielles** : Firefox, VLC, outils bureautique
+- 💻 **Applications essentielles** : Brave, VLC, outils bureautique
 - 🔧 **Utilisateur final** : idéal pour usage quotidien (web, multimédia, bureautique)
 - 🧩 **Détection matériel** : `info-pc` relevé CPU/RAM/GPU/disque enregistré en JSON
 - 📋 **Questionnaire + moteur de score** : choix de l'environnement (GNOME, XFCE, LXQt, MATE) selon le matériel et les habitudes
 - 🛠️ **Commandes simplifiées** : `uu` (mises à jour), `ii` (installer), `rr` (supprimer), `ss` (recherche), `nn` (nettoyage)
 - 🔐 **Droits sudo encadrés** : root verrouillé, commandes précises sans mot de passe pour les groupes `maintenance` et `helpdesk`
-- 🌐 **Brave** en plus de Firefox (dépôt officiel ajouté au build)
+- 🌐 **Brave** comme navigateur par défaut (dépôt officiel ajouté au build)
 - 📝 **Craft apps** : WordCraft (écriture de documents) et MailCraft (messagerie) installés via Flatpak (`sudo owos-apps`)
 - 📊 **ncdu** pour l'analyse d'espace disque
 
@@ -143,7 +140,7 @@ Validation obligatoire après modification : `sudo visudo -cf /etc/sudoers.d/owo
 
 ## 🌐 Brave et applications Craft
 
-- **Brave** : le dépôt officiel de Brave est ajouté par le hook `200-owos-brave.chroot` (clé signée + ligne `sources.list.d`), le paquet `brave-browser` est installé au build. Les mises à jour arrivent avec `uu`.
+- **Brave** est le **navigateur par défaut** (Firefox n'est pas installé) : le dépôt officiel de Brave est ajouté par le hook `200-owos-brave.chroot` (clé signée + ligne `sources.list.d`), le paquet `brave-browser` est installé au build, et Brave est défini comme navigateur par défaut (`update-alternatives` au build, `xdg-settings` au premier login). Les mises à jour de Brave arrivent avec `uu`. Version client standard : les fonctionnalités « entreprise » de Brave ne sont pas utilisées dans le projet.
 - **Craft apps** (WordCraft pour l'écriture de documents, MailCraft pour les mails, open source) : la remote Flatpak ArtCraft est enregistrée au build par le hook `300-owos-craft.chroot` (`/etc/flatpak/remotes.d`). L'installation se fait au premier lancement :
 
 ```bash
