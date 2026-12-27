@@ -1,0 +1,14 @@
+# OwOs : les scripts bash sont consommés par Linux -> fins de ligne LF obligatoires
+* text=auto eol=lf
+*.sh text eol=lf
+*.list.chroot text eol=lf
+*.desktop text eol=lf
+.env-catalog text eol=lf
+owos text eol=lf
+info-pc text eol=lf
+uu text eol=lf
+ii text eol=lf
+rr text eol=lf
+ss text eol=lf
+nn text eol=lf
+100-owos-permissions.chroot text eol=lf

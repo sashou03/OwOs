@@ -16,6 +16,10 @@ Le JSON de `info-pc` est validé (parseur JSON) pour s'assurer que la sortie est
 
 ## 2. Moteur de score
 
+Test automatisé (depuis la racine du dépôt) : `bash scripts/test-score.sh`
+- Cas 1 : 1 cœur / 768 MiB / HDD → **lxqt** (gnome, xfce, mate exclus par les seuils) ✅
+- Cas 2 : 8 cœurs / 8 GiB / SSD, usages dev+jeu+admin → **gnome** ✅
+
 | Cas | Matériel | Attendu |
 |---|---|---|
 | Petit PC ancien | 1 cœur, 768 MiB, HDD | GNOME/XFCE/MATE exclus (seuils), LXQt recommandé |
