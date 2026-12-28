@@ -1,6 +1,8 @@
 #!/bin/bash
 # Script de build automatique OwOs ISO
-# Ce script génère l'image ISO d'OwOs avec GNOME minimal optimisé
+# ISO légère (~600 Mo) : le setup est le debian-installer en mode texte.
+# Les environnements de bureau ne sont pas embarqués : ils sont installés après
+# l'installation par l'assistant OwOs (questionnaire 11 questions + score).
 
 set -e
 
@@ -55,23 +57,26 @@ cd build
 lb clean --purge
 
 echo "[2/5] Configuration Live-Build..."
-# live-config crée l'utilisateur live au démarrage avec les groupes OwOs
-# (includes.chroot/etc/live/config.conf.d/10-user-setup.conf) => sudo sans mot de passe
-# pour les commandes OwOs dès le premier boot.
-# --debian-installer live : l'installeur copie le système de l'ISO sur le disque.
-# Le préseed config/binary_debian-installer/preseed.cfg est repris par défaut (fr, disque entier).
-# --debootstrap-options "--include=gpgv,..." : gpgv doit être présent dans le chroot
-# dès la base, sinon l'apt du chroot refuse les dépôts signés
-# ("gpgv, gpgv2 or gpgv1 required for verification") et live-build échoue.
-# Si le build refuse encore les signatures, ajouter --apt-secure false (déprécié).
+# Objectif ISO : le setup est le debian-installer en MODE TEXTE (aucun choix
+# d'environnement). Apres l'installation, au premier login, l'assistant OwOs lance le
+# questionnaire (11 questions), calcule l'environnement et l'installe (owos-apply).
+# --debian-installer netinst : l'ISO demarre sur l'installeur texte de Debian.
+# Le preseed config/binary_debian-installer/preseed.cfg fournit les reponses
+# (fr, clavier fr, Europe/Paris, disque entier) et installe OwOs dans le systeme cible.
+# --debootstrap-options "--include=gpgv,..." : gpgv doit etre present dans le chroot
+# des la base, sinon l'apt du chroot refuse les depots signes.
+# Si live-build refuse "netinst" pour trixie, verifier :
+#   ls /usr/share/live/build/data/installer/amd64/
+# et remettre --debian-installer live (l'ISO demarre alors sur la session live).
 lb config \
     --mode debian \
     --architectures amd64 \
-    --distribution bookworm \
-    --debian-installer live \
+    --distribution trixie \
+    --debian-installer netinst \
     --archive-areas "main contrib non-free non-free-firmware" \
     --debootstrap-options "--include=gpgv,apt-utils,ca-certificates" \
     --bootappend-live "boot=live components locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Europe/Paris quiet splash" \
+    --bootappend-install "auto-install/enable=true locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Europe/Paris" \
     --iso-application "OwOs" \
     --iso-volume "OwOs-0.1.0"
 

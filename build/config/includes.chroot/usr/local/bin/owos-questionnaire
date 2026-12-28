@@ -1,5 +1,5 @@
 #!/bin/bash
-# owos-questionnaire - Questionnaire OwOs (10 questions)
+# owos-questionnaire - Questionnaire OwOs (11 questions)
 # Interface graphique (Zenity) en session live / desktop, whiptail en console,
 # mode non interactif pour les scripts.
 # Usage : owos-questionnaire [--gui] [--non-interactive]
@@ -35,6 +35,8 @@ libelle() {
         administration) echo "Serveurs et reseau" ;;
         windows) echo "Windows" ;;
         macos) echo "macOS" ;;
+        linux) echo "Linux" ;;
+        telephone) echo "Telephone (smartphone)" ;;
         terminal) echo "Linux en ligne de commande" ;;
         aucun) echo "Aucun" ;;
         none) echo "Aucun besoin particulier" ;;
@@ -92,7 +94,7 @@ mkdir -p "$(dirname "$ANSWERS")" 2>/dev/null
 
 if [ "$MODE" != "gui" ]; then
     echo "Questionnaire OwOs - aide a choisir votre environnement"
-    echo "10 questions, environ 2 minutes."
+    echo "11 questions, environ 2 minutes."
 fi
 
 # Q1 : usage principal
@@ -122,6 +124,11 @@ LEVEL=$(ask_choice "Q9 Votre niveau" "Quel est votre niveau en informatique ?" d
 # Q10 : canal de support (collecté pour l'aide, non utilisé dans le score)
 SUPPORT=$(ask_choice "Q10 Support préféré" "Comment demandez-vous de l'aide ?" glpi glpi email)
 
+# Q11 : système utilisé aujourd'hui (Windows / Mac / Linux / Téléphone / Aucun)
+# telephone = l'utilisateur vient surtout du smartphone -> outils de liaison
+# (KDE Connect) installés par owos-apply, et bonus GNOME (intégration téléphone).
+SYSTEME=$(ask_choice "Q11 Système actuel" "Quel systeme utilisez-vous aujourd'hui ?" windows windows macos linux telephone aucun)
+
 cat > "$ANSWERS" <<EOF
 # Réponses au questionnaire OwOs
 usage=$USAGE
@@ -134,6 +141,7 @@ accessibilite=$ACCESS
 updates=$UPDATES
 niveau=$LEVEL
 support=$SUPPORT
+systeme=$SYSTEME
 EOF
 
 # Profil de logiciels par usage principal (un seul profil par défaut)

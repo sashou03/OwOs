@@ -45,15 +45,17 @@ if [ -f "$ANSWERS" ]; then
     MULTIMEDIA=$(grep '^multimedia=' "$ANSWERS" | cut -d= -f2)
     DEV=$(grep '^developpement=' "$ANSWERS" | cut -d= -f2)
     ADMIN=$(grep '^administration=' "$ANSWERS" | cut -d= -f2)
+    SYSTEME=$(grep '^systeme=' "$ANSWERS" | cut -d= -f2)
 else
-    USAGE=""; HABITUDE=""; ACCESS="none"; JEU="non"; MULTIMEDIA="non"; DEV="non"; ADMIN="non"
+    USAGE=""; HABITUDE=""; ACCESS="none"; JEU="non"; MULTIMEDIA="non"; DEV="non"; ADMIN="non"; SYSTEME=""
 fi
 
 # Calcul par environnement
 # awk parse le catalogue en sections [id]
 RESULT=$(awk -v ram="$RAM_MIB" -v cores="$CORES" -v disk="$DISK_TYPE" \
     -v usage="$USAGE" -v habitude="$HABITUDE" -v access="$ACCESS" \
-    -v jeu="$JEU" -v multimedia="$MULTIMEDIA" -v dev="$DEV" -v admin="$ADMIN" '
+    -v jeu="$JEU" -v multimedia="$MULTIMEDIA" -v dev="$DEV" -v admin="$ADMIN" \
+    -v systeme="$SYSTEME" '
     function score(id) {
         s = 0
         # usage principal + usages cochés
@@ -64,6 +66,8 @@ RESULT=$(awk -v ram="$RAM_MIB" -v cores="$CORES" -v disk="$DISK_TYPE" \
         if (admin == "oui") s += val[id ".usage_admin"]
         # habitude
         if (habitude != "") s += val[id ".habitude_" habitude]
+        # systeme utilise Q11 : windows, macos, linux, telephone, aucun
+        if (systeme != "") s += val[id ".systeme_" systeme]
         # accessibilité
         if (access == "grands_caracteres") s += val[id ".accessibilite_grands_caracteres"]
         if (access == "synthese_vocale") s += val[id ".accessibilite_synthese_vocale"]

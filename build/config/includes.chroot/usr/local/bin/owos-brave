@@ -1,0 +1,27 @@
+#!/bin/bash
+# owos-brave - installe Brave et le definit comme navigateur par defaut
+# Version client (aucune fonctionnalite entreprise) : depot officiel apt.brave.com.
+# Doit etre lance avec sudo (le systeme installe, pas pendant le build de l'ISO).
+
+set -u
+[ "$(id -u)" = "0" ] || { echo "Lancez avec sudo : sudo owos-brave" >&2; exit 1; }
+
+KEYRING="/usr/share/keyrings/brave-browser-stable-keyring.gpg"
+
+if [ ! -f "$KEYRING" ]; then
+    curl -fsSL https://apt.brave.com/keys/brave-stable-key.gpg | gpg --dearmor -o "$KEYRING"
+fi
+chmod 644 "$KEYRING"
+
+if [ ! -f /etc/apt/sources.list.d/brave.list ]; then
+    echo "deb [signed-by=$KEYRING arch=amd64] https://apt.brave.com/ stable main" > /etc/apt/sources.list.d/brave.list
+fi
+
+apt-get update
+apt-get -y install brave-browser
+
+# Navigateur par defaut : Brave (client)
+update-alternatives --set x-www-browser /usr/bin/brave 2>/dev/null || true
+xdg-settings set default-web-browser brave-browser.desktop 2>/dev/null || true
+
+echo "Brave installe et defini comme navigateur par defaut."

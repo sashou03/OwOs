@@ -4,13 +4,14 @@ Version **0.1.0** (visible avec `cat /etc/os-release`). L'ISO téléchargeable e
 
 ## Démarrage
 
-Le setup (installation sur le disque) **ne demande pas l'environnement** : il installe simplement le système. Le choix du bureau se fait **après** l'installation, d'après le questionnaire.
+Le setup (installation sur le disque) se fait avec le **debian-installer en mode texte** : les réponses sont préremplies (français, clavier AZERTY, Europe/Paris, disque entier) et **l'environnement n'est pas demandé**. Seuls le mot de passe root et la création de l'utilisateur restent interactifs.
 
-L'assistant de premier lancement s'ouvre automatiquement **une seule fois** (interface graphique Zenity, ou whiptail en console) :
+Au premier démarrage après l'installation, il n'y a pas de bureau : en se connectant en `root` sur la console, l'assistant se lance automatiquement (whiptail sur la console, Zenity si un bureau est déjà présent) :
 1. diagnostic matériel (`info-pc`)
-2. questionnaire (10 questions, une fenêtre par question)
-3. sélection de l'environnement par le moteur de score (recommandation en tête de liste, alternatives proposées)
-4. application : installation de l'environnement, du profil de logiciels et des applications Craft (WordCraft, MailCraft)
+2. questionnaire (**11 questions**, une fenêtre par question — la 11ᵉ est « Quel système utilises-tu aujourd'hui ? » : Windows, Mac, Linux, Téléphone ou Aucun)
+3. sélection de l'environnement par le moteur de score (recommandation en tête, alternatives proposées)
+4. application : téléchargement et installation du bureau choisi, de Brave, du profil de logiciels et des applications Craft (WordCraft, MailCraft) ; **KDE Connect est installé si l'utilisateur vient du Téléphone**
+5. `sudo reboot` : la session graphique s'ouvre sur le bureau choisi, avec le fond d'écran OwOs
 
 L'assistant se relance à tout moment : `sudo rm /etc/owos/configured` puis `sudo owos-first-run`, ou menu « Assistant OwOs ». Le questionnaire seul : menu « Questionnaire OwOs ».
 
@@ -58,6 +59,7 @@ Le moteur de score exclut les environnements qui ne passent pas les seuils maté
 - l'usage déclaré (bureautique, web, développement, jeu, multimédia, administration)
 - l'environnement familier (macOS, Windows, terminal)
 - les besoins d'accessibilité (grands caractères, synthèse vocale)
+- le système utilisé aujourd'hui (Windows, Mac, Linux, Téléphone, Aucun) : venir du Téléphone favorise un bureau avec intégration mobile (bonus GNOME + KDE Connect installé)
 - le type de disque (SSD ou disque mécanique)
 
 La recommandation est enregistrée dans `/var/lib/owos/recommendation.json`.

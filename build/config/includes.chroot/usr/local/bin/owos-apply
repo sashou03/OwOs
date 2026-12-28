@@ -44,6 +44,19 @@ esac
 owos_log "installation environnement $ENV ($TASK), profil $PROFILE"
 apt-get -y install "$TASK"
 
+# Q11 : un utilisateur qui vient du téléphone a besoin de KDE Connect
+# (notifications, partage de fichiers, écran du téléphone sur le bureau).
+if [ -f "$ANSWERS" ] && [ "$(grep '^systeme=' "$ANSWERS" | cut -d= -f2)" = "telephone" ]; then
+    owos_log "systeme=telephone -> installation kdeconnect"
+    apt-get -y install kdeconnect
+fi
+
+# Brave = navigateur par defaut (version client, sans fonctionnalites entreprise)
+if command -v owos-brave >/dev/null 2>&1; then
+    owos_log "installation de Brave (navigateur par defaut)"
+    owos-brave
+fi
+
 if [ -n "$PROFILE" ] && [ -f "/etc/owos/profiles/$PROFILE.list" ]; then
     # Lignes "flatpak:<id>" = applications Flatpak (Craft apps) ; les autres = paquets apt
     PKGS=$(grep -v '^#' "/etc/owos/profiles/$PROFILE.list" | grep -v '^$' | grep -v '^flatpak:' | tr '\n' ' ')
@@ -61,4 +74,6 @@ if [ -n "$PROFILE" ] && [ -f "/etc/owos/profiles/$PROFILE.list" ]; then
 fi
 
 owos_log "application terminee"
+# Apres l'installation de l'environnement, le systeme demarre sur la session graphique
+systemctl set-default graphical.target 2>/dev/null || true
 echo "Environnement $ENV installé, profil $PROFILE appliqué."

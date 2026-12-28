@@ -7,7 +7,7 @@
 
 ## 🎯 Objectif
 
-OwOs est une distribution Linux basée sur **Debian stable (Bookworm)**, version **0.1.0**, optimisée pour offrir une expérience utilisateur fluide et moderne.
+OwOs est une distribution Linux basée sur **Debian 13 (Trixie)**, version **0.1.0**, optimisée pour offrir une expérience utilisateur fluide et moderne.
 
 ### ✨ Caractéristiques
 
@@ -15,7 +15,8 @@ OwOs est une distribution Linux basée sur **Debian stable (Bookworm)**, version
 - 💻 **Applications essentielles** : Brave, VLC, WordCraft, MailCraft
 - 🔧 **Utilisateur final** : idéal pour usage quotidien (web, multimédia, bureautique)
 - 🧩 **Détection matériel** : `info-pc` relevé CPU/RAM/GPU/disque enregistré en JSON
-- 📋 **Questionnaire + moteur de score** : choix de l'environnement (GNOME, XFCE, LXQt, MATE) selon le matériel et les habitudes
+- 📋 **Questionnaire + moteur de score** : 11 questions, dont « quel système utilises-tu aujourd'hui ? » (Windows, Mac, Linux, Téléphone, Aucun) : un utilisateur qui vient du téléphone reçoit KDE Connect, et le score pondère les environnements (GNOME, XFCE, LXQt, MATE) selon le matériel et les habitudes
+- 🖼️ **Fond d'écran OwOs** : l'image du logo OwOs est appliquée au bureau (GNOME, XFCE, LXQt) — tailles : 1920x1080, 2560x1440, 3840x2160 (voir `branding/wallpaper/README-WALLPAPER.md`)
 - 🛠️ **Commandes simplifiées** : `uu` (mises à jour), `ii` (installer), `rr` (supprimer), `ss` (recherche), `nn` (nettoyage)
 - 🔐 **Droits sudo encadrés** : root verrouillé, commandes précises sans mot de passe pour les groupes `maintenance` et `helpdesk`
 - 🌐 **Brave** comme navigateur par défaut (dépôt officiel ajouté au build)
@@ -107,7 +108,7 @@ info-pc --json     # écrit /var/lib/owos/hwinfo.json (cpu, cores, RAM, GPU, typ
 ### Questionnaire et moteur de score
 
 ```bash
-owos-questionnaire   # 10 questions (usage, habitudes, accessibilité)
+owos-questionnaire   # 11 questions (usage, habitudes, système actuel : Windows/Mac/Linux/Téléphone/Aucun)
 owos-score           # exclut les environnements sous les seuils, score et classement
 owos-apply           # installe l'environnement recommandé + le profil de logiciels
 owos-first-run       # assistant de premier lancement (détection + questionnaire + application)
@@ -156,12 +157,12 @@ sudo owos-apps             # installe WordCraft, MailCraft et le launcher
 
 L'ISO est construite pour être donnée à un utilisateur final sans manipulation préalable :
 
-1. **Démarrage** : session live en français, clavier AZERTY, fuseau Europe/Paris (`--bootappend-live "locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Europe/Paris"`).
-2. **Setup = installation simple, sans choix d'environnement** : l'installateur (`debian-installer-launcher`, préseed français/clavier/disque guidé) installe le système de la session live. **L'utilisateur ne choisit pas le bureau pendant le setup.**
-3. **Après le setup : questionnaire puis installation de l'environnement** : l'assistant `owos-first-run` se lance au premier login (autostart) — interface graphique Zenity (whiptail en console) : diagnostic matériel, 10 questions, sélection de l'environnement calculée par le score (alternative proposée), installation du bureau et du profil de logiciels, puis Craft apps. Marqueur `/etc/owos/configured` : il ne se relance pas à chaque boot.
-4. **Utilisateur prêt** : `live-config` crée l'utilisateur avec les groupes `maintenance` et `helpdesk` (`etc/live/config.conf.d/10-user-setup.conf`) : `sudo uu`, `sudo ii`, `sudo owos-apps`... fonctionnent sans mot de passe.
-5. **Applications livrées** : Brave (par défaut), VLC, WordCraft et MailCraft (licence Craft pour l'écriture et les mails — **pas de LibreOffice**), et les profils choisis par l'assistant.
-6. **Relançable depuis le menu** : « Questionnaire OwOs » et « Assistant OwOs ».
+1. **Démarrage = debian-installer en mode texte** : l'ISO (`--debian-installer netinst`) démarre directement sur l'installateur Debian en français, clavier AZERTY, fuseau Europe/Paris. Aucun bureau n'est lancé au démarrage ; l'ISO est légère (~600 Mo) car les environnements ne sont pas embarqués.
+2. **Setup normal, sans choix d'environnement** : le préseed (`config/binary_debian-installer/preseed.cfg`) répond aux écrans (langue, clavier, disque guidé entier), laisse le mot de passe root et la création d'utilisateur interactifs, puis copie OwOs dans le système installé (`late_command` : scripts, sudoers, autostart, profils).
+3. **Après le setup : questionnaire, puis téléchargement de l'environnement choisi** : au premier login root sur la console, `/etc/profile.d/owos-first-run.sh` lance `owos-first-run` : diagnostic matériel, 11 questions, score, choix du bureau, `owos-apply` qui installe la tâche Debian correspondante (`task-gnome-desktop`, `task-xfce-desktop`...) + Brave + le profil de logiciels + les Craft apps. Marqueur `/etc/owos/configured` : il ne se relance pas à chaque boot.
+4. **Redémarrage : session graphique** : après l'installation de l'environnement, `systemctl set-default graphical.target` est posé ; au reboot, l'utilisateur se connecte sur le bureau choisi, avec le fond d'écran OwOs appliqué (`owos-wallpaper`).
+5. **Utilisateur prêt** : droits sudo encadrés (`etc/sudoers.d/owos`), commandes `uu ii rr ss nn`, `ncdu`, `info-pc`.
+6. **Applications livrées** : Brave (par défaut), WordCraft et MailCraft (licence Craft pour l'écriture et les mails — **pas de LibreOffice**), KDE Connect si l'utilisateur vient du téléphone.
 
 ---
 
@@ -187,22 +188,26 @@ OwOs/
 │       │   ├── 200-owos-brave.hook.chroot         # dépôt Brave, installation, navigateur par défaut
 │       │   └── 300-owos-craft.hook.chroot         # remote Flatpak + Craft apps embarquées
 │       ├── package-lists/
-│       │   └── owos-desktop.list.chroot         # Liste des paquets GNOME
+│       │   └── owos-desktop.list.chroot         # Outils de l'assistant (ISO légère, sans bureau)
 │       ├── binary_debian-installer/
-│       │   └── preseed.cfg                      # Préseed installeur (fr, clavier, disque guidé)
+│       │   └── preseed.cfg                      # Préseed installeur mode texte (fr, clavier, disque guidé, copie d'OwOs)
 │       └── includes.chroot/
 │           ├── etc/
 │           │   ├── live/config.conf.d/10-user-setup.conf  # Groupes de l'utilisateur live
-│           │   ├── owos/env-catalog.ini         # Catalogue + seuils des environnements
+│           │   ├── profile.d/owos-first-run.sh  # Assistant au premier login console
+│           │   ├── owos/env-catalog.ini         # Catalogue + seuils + poids (dont systeme_telephone)
 │           │   ├── owos/profiles/*.list         # Listes de logiciels par profil
 │           │   ├── sudoers.d/owos               # Droits sudo par profil
 │           │   ├── xdg/autostart/owos-first-run.desktop
-│           │   └── skel/.config/owos-setup.sh   # Config thème + dock
+│           │   ├── xdg/autostart/owos-wallpaper.desktop
+│           │   └── skel/.config/owos-setup.sh   # Config thème + dock + fond d'écran
 │           └── usr/local/bin/
 │               ├── info-pc                      # Detection materiel -> JSON
-│               ├── owos-questionnaire           # Questionnaire 10 questions
+│               ├── owos-questionnaire           # Questionnaire 11 questions
 │               ├── owos-score                   # Moteur de score
-│               ├── owos-apply                   # Installation environnement + profil
+│               ├── owos-apply                   # Installation environnement + profil + Brave
+│               ├── owos-brave                   # Depot Brave + navigateur par defaut
+│               ├── owos-wallpaper               # Fond d'ecran OwOs (GNOME/XFCE/LXQt)
 │               ├── owos-first-run               # Assistant premier lancement
 │               ├── owos-apps                    # Installation Craft apps (Flatpak)
 │               └── uu ii rr ss nn               # Commandes simplifiees
@@ -224,6 +229,14 @@ OwOs/
 ### Comment changer le thème ou le dock ?
 
 Éditez `build/config/includes.chroot/etc/skel/.config/owos-setup.sh`.
+
+### Comment mettre mon propre fond d'écran OwOs ?
+
+Générez le logo OwOs en PNG aux tailles **1920x1080** (standard), **2560x1440** (2K),
+**3840x2160** (4K), et déposez l'image ici :
+`build/config/includes.chroot/usr/local/share/backgrounds/owos-wallpaper.png`.
+`owos-wallpaper` l'applique au bureau (GNOME, XFCE, LXQt) à chaque login.
+Détails dans `branding/wallpaper/README-WALLPAPER.md`.
 
 ### Ça ne marche pas !
 

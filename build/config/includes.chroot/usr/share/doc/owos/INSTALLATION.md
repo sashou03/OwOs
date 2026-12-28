@@ -12,8 +12,8 @@ Ce guide complet vous permettra de construire et tester OwOs de A à Z.
 
 ### Environnement de build :
 Vous pouvez construire OwOs sur :
-- ✅ **Debian 12 (Bookworm)** - Recommandé
-- ✅ **Ubuntu 22.04/24.04**
+- ✅ **Debian 13 (Trixie)** - Recommandé (l'ISO cible est Debian 13)
+- ✅ **Ubuntu 24.04**
 - ✅ **Proxmox LXC** (conteneur Debian)
 - ❌ **Windows/macOS** (utilisez une VM Linux)
 
@@ -228,21 +228,19 @@ qemu-system-x86_64 \
 ### Au démarrage de l'ISO :
 
 1. **Menu de boot** :
-   - Sélectionner : `OwOs Live (amd64)`
+   - Sélectionner : `Install` (debian-installer en mode texte)
    - Appuyer sur Entrée
 
-2. **Chargement** :
-   - Attendre 30-60 secondes
-   - GNOME devrait se lancer automatiquement
+2. **Installateur en mode texte** :
+   - Le préseed répond automatiquement : français, clavier AZERTY, Europe/Paris, partitionnement guidé disque entier
+   - Écrans interactifs restants : mot de passe root, création du premier utilisateur, choix du miroir
+   - En fin d'installation, le `late_command` du préseed copie OwOs dans le système installé (scripts `/usr/local/bin`, sudoers, autostart, `/etc/owos`) : `/var/log/owos-install.log` confirme les fichiers
 
-3. **Session Live** :
-   - Utilisateur : `user` (auto-login), mot de passe `live`
-   - Langage : français, clavier AZERTY, fuseau Europe/Paris (paramètres de boot)
-   - L'utilisateur live est dans les groupes `maintenance` et `helpdesk` : les commandes OwOs passent avec `sudo` sans mot de passe
-
-4. **Assistant OwOs** (au premier login) :
-   - Diagnostic matériel (`info-pc`), questionnaire (10 questions), environnement recommandé, installation des profils et des applications Craft
-   - Le marqueur `/etc/owos/configured` empêche le relancement : pour le rejouer, `sudo rm /etc/owos/configured` puis `sudo owos-first-run`
+3. **Premier boot sur le disque (pas de bureau)** :
+   - Login `root` sur la console tty1
+   - `/etc/profile.d/owos-first-run.sh` lance l'assistant : `info-pc`, questionnaire whiptail **11 questions** (dont « quel système utilises-tu aujourd'hui ? »), score, confirmation
+   - `owos-apply` télécharge et installe la tâche du bureau choisi (`task-gnome-desktop`...), Brave, le profil, les Craft apps (et KDE Connect si l'utilisateur vient du Téléphone)
+   - Marqueur `/etc/owos/configured` ; `sudo reboot` pour ouvrir la session graphique
 
 ### 🔍 Ce qu'il faut tester :
 
@@ -273,9 +271,9 @@ groups
 ```
 
 #### Applications préinstallées :
-- ☑️ Brave (navigateur par défaut)
-- ☑️ VLC
+- ☑️ Brave (navigateur par défaut, installé par `owos-apply`)
 - ☑️ WordCraft (écriture de documents) et MailCraft (mails) — licence Craft ; **LibreOffice n'est pas installé**
+- ☑️ Bureau choisi par le score (GNOME, XFCE, LXQt ou MATE) installé à la demande, avec le fond d'écran OwOs
 - ☑️ Version affichée : `cat /etc/os-release` → `VERSION_ID="0.1.0"`
 
 ---
@@ -304,19 +302,20 @@ winecfg  # Ouvre la configuration
 
 Si tu veux installer OwOs sur le disque :
 
-1. **Lancer l'installateur** :
-   - Menu : « Installer sur le disque » (`debian-installer-launcher`)
-   - Le préseed préremplit : français, clavier AZERTY, fuseau Europe/Paris, partitionnement guidé disque entier
+1. **L'ISO démarre directement sur le debian-installer en mode texte** : le préseed préremplit français, clavier AZERTY, fuseau Europe/Paris, partitionnement guidé disque entier. Pas de session live, pas de bureau au démarrage.
 
-2. **Aucun choix d'environnement pendant le setup** : l'installateur copie le système de la session live (base + outils OwOs). Le bureau final n'est pas demandé ici.
+2. **Aucun choix d'environnement pendant le setup** : seule la base Debian 13 est installée (outils OwOs copiés par le préseed). Le bureau final n'est pas demandé ici.
 
 3. **Après l'installation (premier boot sur le disque)** :
-   - L'assistant OwOs se lance automatiquement : interface du questionnaire (Zenity), 10 questions
-   - Le moteur de score sélectionne l'environnement selon le matériel et les réponses
-   - L'assistant installe le bureau choisi, le profil de logiciels et les applications Craft
+   - Login `root` sur la console : `/etc/profile.d/owos-first-run.sh` lance l'assistant
+   - Questionnaire whiptail **11 questions** (dont « Quel système utilises-tu aujourd'hui ? » : Windows / Mac / Linux / Téléphone / Aucun)
+   - Le moteur de score sélectionne l'environnement selon le matériel et les réponses (un utilisateur qui vient du Téléphone : bonus GNOME + KDE Connect installé)
+   - L'assistant télécharge et installe le bureau choisi, Brave, le profil de logiciels et les applications Craft ; `systemctl set-default graphical.target` est posé
    - Marqueur `/etc/owos/configured` : l'assistant ne se relance qu'après `sudo rm /etc/owos/configured`
 
-4. **Relancer le questionnaire plus tard** : menu « Questionnaire OwOs » (`sudo owos-questionnaire --gui`) puis `sudo owos-apply --env <environnement> --profile <profil>`.
+4. **Redémarrage** : session graphique sur le bureau choisi, fond d'écran OwOs appliqué (`owos-wallpaper`).
+
+5. **Relancer le questionnaire plus tard** : `sudo owos-questionnaire --gui` puis `sudo owos-apply --env <environnement> --profile <profil>`.
 
 ---
 

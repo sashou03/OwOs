@@ -107,5 +107,5 @@ if gui; then
 else
     echo "Configuration terminée ($MARKER)."
     echo "Commandes utiles : uu, ii, rr, ss, nn, ncdu, info-pc, sudo owos-apps, sudo owos-apply."
-    echo "Pour installer OwOs sur le disque : « Installer sur le disque » depuis le bureau live."
+    echo "Redemarrez pour ouvrir la session graphique : sudo reboot"
 fi

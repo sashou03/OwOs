@@ -1,0 +1,33 @@
+#!/bin/bash
+# owos-wallpaper - applique le fond d'ecran OwOs dans la session de l'utilisateur
+# Le fichier d'image est /usr/local/share/backgrounds/owos-wallpaper.png
+# (tailles consenees : 1920x1080, 2560x1440, 3840x2160 - meme ratio 16:9).
+# Si l'image est absente, la configuration par defaut de l'environnement est garde.
+
+IMG="/usr/local/share/backgrounds/owos-wallpaper.png"
+[ -f "$IMG" ] || exit 0
+
+DE="${XDG_CURRENT_DESKTOP:-}"
+case "$(echo "$DE" | tr 'A-Z' 'a-z')" in
+    *gnome*)
+        gsettings set org.gnome.desktop.background picture-uri "file://$IMG" 2>/dev/null || true
+        gsettings set org.gnome.desktop.background picture-uri-dark "file://$IMG" 2>/dev/null || true
+        gsettings set org.gnome.desktop.background picture-options 'zoom' 2>/dev/null || true
+        ;;
+    *xfce*)
+        for prop in /desktop0/image1 /desktop0/image2 /desktop0/image3; do
+            xfconf-query -c xfce4-desktop -p "$prop" -s "$IMG" -n -t string 2>/dev/null || true
+        done
+        xfconf-query -c xfce4-desktop -p /desktop0/image_style0 -s 4 -n -t int 2>/dev/null || true
+        ;;
+    *lxqt*)
+        CONF="$HOME/.config/pcmanfm-qt/lxqt/settings.ini"
+        mkdir -p "$(dirname "$CONF")"
+        {
+            echo "[Desktop]"
+            echo "Wallpaper=$IMG"
+            echo "WallpaperMode=name"
+            echo "LastWallpaper=$IMG"
+        } >> "$CONF"
+        ;;
+esac

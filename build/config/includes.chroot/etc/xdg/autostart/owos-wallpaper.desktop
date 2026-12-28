@@ -1,0 +1,7 @@
+[Unit]
+Type=Application
+Name=Fond d'ecran OwOs
+Comment=Applique le fond d'ecran OwOs apres l'installation de l'environnement
+NoDisplay=true
+Exec=/usr/local/bin/owos-wallpaper
+Terminal=false
