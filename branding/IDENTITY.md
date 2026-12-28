@@ -10,7 +10,8 @@ Fichier personnalisé remplaçant toutes les références Debian :
 - `PRETTY_NAME="OwOs"`
 - `NAME="OwOs"`
 - `ID=owos`
-- `VERSION="1.0 (OWO)"`
+- `VERSION="0.1.0 (OwOs)"`
+- `VERSION_ID="0.1.0"`
 - Liens vers le dépôt GitHub
 
 ### 2. MOTD (Message of the Day)

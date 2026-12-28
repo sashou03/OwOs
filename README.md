@@ -1,25 +1,25 @@
-# OwOs
+# OwOs 0.1.0
 
 <div align="center">
   <h3>🐾 Distribution Debian livrée en ISO prête à fonctionner 🐾</h3>
-  <p><em>Simple, rapide - detection matériel, questionnaire, choix de l'environnement</em></p>
+  <p><em>Version 0.1.0 - detection matériel, questionnaire, choix de l'environnement</em></p>
 </div>
 
 ## 🎯 Objectif
 
-OwOs est une distribution Linux basée sur **Debian stable (Bookworm)** avec un environnement GNOME minimal, optimisé pour offrir une expérience utilisateur fluide et moderne.
+OwOs est une distribution Linux basée sur **Debian stable (Bookworm)**, version **0.1.0**, optimisée pour offrir une expérience utilisateur fluide et moderne.
 
 ### ✨ Caractéristiques
 
 - ⚡ **Optimisé pour les performances** (indexation désactivée, animations limitées)
-- 💻 **Applications essentielles** : Brave, VLC, outils bureautique
+- 💻 **Applications essentielles** : Brave, VLC, WordCraft, MailCraft
 - 🔧 **Utilisateur final** : idéal pour usage quotidien (web, multimédia, bureautique)
 - 🧩 **Détection matériel** : `info-pc` relevé CPU/RAM/GPU/disque enregistré en JSON
 - 📋 **Questionnaire + moteur de score** : choix de l'environnement (GNOME, XFCE, LXQt, MATE) selon le matériel et les habitudes
 - 🛠️ **Commandes simplifiées** : `uu` (mises à jour), `ii` (installer), `rr` (supprimer), `ss` (recherche), `nn` (nettoyage)
 - 🔐 **Droits sudo encadrés** : root verrouillé, commandes précises sans mot de passe pour les groupes `maintenance` et `helpdesk`
 - 🌐 **Brave** comme navigateur par défaut (dépôt officiel ajouté au build)
-- 📝 **Craft apps** : WordCraft (écriture de documents) et MailCraft (messagerie) installés via Flatpak (`sudo owos-apps`)
+- 📝 **Licence Craft (ArtCraft)** : **WordCraft** pour l'écriture de documents et **MailCraft** pour les mails, installés via Flatpak (`sudo owos-apps`). Ce sont les applications bureautique d'OwOs : LibreOffice n'est pas installé.
 - 📊 **ncdu** pour l'analyse d'espace disque
 
 ---
@@ -159,8 +159,19 @@ L'ISO est construite pour être donnée à un utilisateur final sans manipulatio
 1. **Démarrage** : session live en français, clavier AZERTY, fuseau Europe/Paris (`--bootappend-live "locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Europe/Paris"`).
 2. **Assistant automatique** : au premier login, `owos-first-run` se lance (autostart) : diagnostic matériel, questionnaire, installation de l'environnement recommandé, des profils et des applications Craft. Le marqueur `/etc/owos/configured` empêche qu'il se relance à chaque boot.
 3. **Utilisateur live prêt** : `live-config` crée l'utilisateur live avec les groupes `maintenance` et `helpdesk` (`etc/live/config.conf.d/10-user-setup.conf`) : `sudo uu`, `sudo ii`, `sudo owos-apps`... fonctionnent sans mot de passe dès le premier boot.
-4. **Applications livrées** : Brave (par défaut), VLC, LibreOffice et les profils, WordCraft/MailCraft embarqués dans l'ISO par le hook de build.
+4. **Applications livrées** : Brave (par défaut), VLC, WordCraft et MailCraft (licence Craft pour l'écriture et les mails — **pas de LibreOffice**), et les profils choisis par l'assistant.
 5. **Installation sur le disque** : installeur « live » de Debian inclus (`--debian-installer live`), lancé depuis le bureau (`debian-installer-launcher`) ; le préseed (`config/binary_debian-installer/preseed.cfg`) préremplit langue, clavier, fuseau et partitionnement guidé. Le système installé est identique à la session live.
+
+---
+
+## 📥 Télécharger l'ISO (version 0.1.0)
+
+Les versions sont publiées comme **releases GitHub** avec l'ISO en pièce jointe :
+
+- **OwOs 0.1.0** : https://github.com/sashou03/OwOs/releases/latest (fichier `OwOs-0.1.0.iso`)
+- Nom de l'ISO produite par le build : `build/live-image-amd64.hybrid.iso` → renommée `OwOs-0.1.0.iso` pour la release
+- Toutes les releases : https://github.com/sashou03/OwOs/releases
+- Marqueur de version dans le système : `/etc/os-release` (`VERSION_ID="0.1.0"`) et `cat /etc/motd`
 
 ---
 

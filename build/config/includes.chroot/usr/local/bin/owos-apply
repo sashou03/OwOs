@@ -45,9 +45,19 @@ owos_log "installation environnement $ENV ($TASK), profil $PROFILE"
 apt-get -y install "$TASK"
 
 if [ -n "$PROFILE" ] && [ -f "/etc/owos/profiles/$PROFILE.list" ]; then
-    PKGS=$(grep -v '^#' "/etc/owos/profiles/$PROFILE.list" | grep -v '^$' | tr '\n' ' ')
-    owos_log "installation profil $PROFILE : $PKGS"
-    apt-get -y install $PKGS
+    # Lignes "flatpak:<id>" = applications Flatpak (Craft apps) ; les autres = paquets apt
+    PKGS=$(grep -v '^#' "/etc/owos/profiles/$PROFILE.list" | grep -v '^$' | grep -v '^flatpak:' | tr '\n' ' ')
+    FLATPAKS=$(grep -v '^#' "/etc/owos/profiles/$PROFILE.list" | grep '^flatpak:' | sed 's/^flatpak://' | tr '\n' ' ')
+    if [ -n "$PKGS" ]; then
+        owos_log "installation profil $PROFILE (apt) : $PKGS"
+        apt-get -y install $PKGS
+    fi
+    if [ -n "$FLATPAKS" ] && command -v flatpak >/dev/null 2>&1; then
+        for app in $FLATPAKS; do
+            owos_log "installation flatpak $app"
+            flatpak install -y --system artcraft-oci "$app" 2>/dev/null || flatpak install -y --system flathub "$app" 2>/dev/null || echo "$app non installé (rerattraper avec sudo owos-apps)"
+        done
+    fi
 fi
 
 owos_log "application terminee"

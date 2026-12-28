@@ -1,14 +1,16 @@
-# 🧑 Manuel utilisateur OwOs
+# 🧑 Manuel utilisateur OwOs 0.1.0
+
+Version **0.1.0** (visible avec `cat /etc/os-release`). L'ISO téléchargeable est la release `OwOs-0.1.0.iso` : https://github.com/sashou03/OwOs/releases/latest
 
 ## Démarrage
 
-Après le boot sur OwOs, l'assistant de premier lancement s'ouvre automatiquement :
+Après le boot sur OwOs, l'assistant de premier lancement s'ouvre automatiquement **une seule fois** :
 1. diagnostic matériel (`info-pc`)
 2. questionnaire (10 questions)
 3. recommandation d'environnement (bureau principal + 2 alternatives)
-4. application : installation de l'environnement et du profil de logiciels (`sudo owos-apply`)
+4. application : installation de l'environnement, du profil de logiciels et des applications Craft
 
-L'assistant se relance à tout moment : `sudo owos-first-run`.
+L'assistant se relance à tout moment : `sudo rm /etc/owos/configured` puis `sudo owos-first-run`.
 
 ## Commandes simplifiées
 

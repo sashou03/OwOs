@@ -1,10 +1,9 @@
 # Profil bureautique - un seul logiciel par usage
-# Utilisé par owos-apply : apt-get install @/etc/owos/profiles/bureautique.list
+# Utilisé par owos-apply. Traitement de texte = WordCraft, messagerie = MailCraft
+# (licence Craft / ArtCraft, open source) : pas de LibreOffice, pas de Thunderbird.
+# Les lignes flatpak: sont installées en Flatpak par owos-apply, les autres par apt.
 
-libreoffice
-libreoffice-writer
-libreoffice-calc
-libreoffice-impress
-thunderbird
+flatpak:ai.storyteller.wordcraft
+flatpak:io.github.billsecond.mailcraft
 evince
 gnome-calculator

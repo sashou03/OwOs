@@ -130,7 +130,24 @@ ls -lh build/live-image-amd64.hybrid.iso
 
 # Vérifier la taille (environ 800 Mo - 1.5 Go)
 du -h build/live-image-amd64.hybrid.iso
+
+# Renommer pour la version 0.1.0
+cp build/live-image-amd64.hybrid.iso OwOs-0.1.0.iso
+sha256sum OwOs-0.1.0.iso > OwOs-0.1.0.iso.sha256
 ```
+
+### Publier la release 0.1.0 (version à télécharger)
+
+Depuis la machine Debian (avec `gh` installé et authentifié) :
+
+```bash
+sudo apt install -y gh   # si absente
+gh release create v0.1.0 OwOs-0.1.0.iso OwOs-0.1.0.iso.sha256 \
+  --title "OwOs 0.1.0" \
+  --notes "OwOs 0.1.0 : ISO live préconfigurée (assistant, Brave, Craft, installeur inclus)."
+```
+
+Sans `gh`, via l'interface web : https://github.com/sashou03/OwOs/releases/new → tag `v0.1.0`, titre `OwOs 0.1.0`, joindre `OwOs-0.1.0.iso`. Les utilisateurs téléchargent depuis https://github.com/sashou03/OwOs/releases/latest.
 
 ### Copier l'ISO depuis Proxmox :
 
@@ -240,9 +257,8 @@ groups
 #### Applications préinstallées :
 - ☑️ Brave (navigateur par défaut)
 - ☑️ VLC
-- ☑️ LibreOffice
-- ☑️ Outils bureautiques
-- ☑️ WordCraft et MailCraft (Craft apps) présents dans le menu ; si absents : `sudo owos-apps`
+- ☑️ WordCraft (écriture de documents) et MailCraft (mails) — licence Craft ; **LibreOffice n'est pas installé**
+- ☑️ Version affichée : `cat /etc/os-release` → `VERSION_ID="0.1.0"`
 
 ---
 

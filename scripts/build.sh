@@ -34,7 +34,7 @@ lb config \
     --archive-areas "main contrib non-free non-free-firmware" \
     --bootappend-live "boot=live components locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Europe/Paris quiet splash" \
     --iso-application "OwOs" \
-    --iso-volume "OwOs-1.0"
+    --iso-volume "OwOs-0.1.0"
 
 echo "[3/5] Copie des fichiers de configuration..."
 # Les fichiers dans build/config sont déjà en place grâce au repo

@@ -43,7 +43,9 @@ Résultat des seuils : toute modification de `etc/owos/env-catalog.ini` doit êt
 - ☑️ `sudo owos-apps` installe WordCraft et MailCraft (à valider avec les IDs de la remote courante)
 - ☑️ `ncdu` démarre et mesure l'occupation disque
 - ☑️ Sudo : `sudo visudo -cf /etc/sudoers.d/owos` passe ; un utilisateur hors groupes demande le mot de passe ; `su - root` échoue (root verrouillé)
-- ☑️ Thème et dock conservés (`owos-setup.sh`)
+- ☑️ Version : `cat /etc/os-release` → `VERSION_ID="0.1.0"` ; nom d'ISO `OwOs-0.1.0.iso`, release GitHub `v0.1.0` avec l'ISO en pièce jointe
+- ☑️ LibreOffice absent (`apt list --installed | grep libreoffice` → vide) ; WordCraft et MailCraft dans le menu
+- ☑️ Profil bureautique : `sudo owos-apply` installe WordCraft + MailCraft en Flatpak (lignes `flatpak:` de `etc/owos/profiles/bureautique.list`)
 - ☑️ Locale/clavier : session live en `fr_FR.UTF-8`, clavier AZERTY, fuseau Europe/Paris
 - ☑️ `groups` (utilisateur live) contient `maintenance` et `helpdesk`
 - ☑️ Assistant relançable après `sudo rm /etc/owos/configured` ; il ne se relance pas au 2e boot
