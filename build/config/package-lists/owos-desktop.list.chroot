@@ -34,9 +34,13 @@ pciutils
 usbutils
 sudo
 
-# Utilitaires : analyse de disque (ncdu), navigateur Brave (dépôt ajouté par le hook 200-owos-brave)
+# Utilitaires : analyse de disque (ncdu), curl pour les hooks (dépôt Brave ajouté par
+# le hook 200-owos-brave.hook.chroot). brave-browser est installé par ce hook, PAS ici :
+# la liste des paquets est installée AVANT les hooks, le dépôt Brave n'est pas encore
+# connu d'apt à ce moment -> "E: Unable to locate package brave-browser".
 ncdu
-brave-browser
+curl
+ca-certificates
 
 # Applications Craft (WordCraft, MailCraft) : flatpak + remote ArtCraft (hook 300-owos-craft)
 flatpak
