@@ -4,6 +4,14 @@
 
 set -e
 
+# live-build appelle debootstrap, mksquashfs, xorriso depuis /usr/sbin.
+# Si le PATH est incomplet (su, cron, shell minimal), lb échoue avec
+# "E: debootstrap - command not found".
+case ":$PATH:" in
+    *":/usr/sbin:"*) ;;
+    *) export PATH="$PATH:/usr/sbin:/sbin" ;;
+esac
+
 echo "======================================"
 echo "  OwOs Build Script - ISO Generator  "
 echo "======================================"
@@ -21,6 +29,17 @@ fi
 if ! command -v gpgv &> /dev/null; then
     echo "[ERREUR] gpgv absent (apt ne peut pas vérifier les signatures des dépôts)."
     echo "Installez-le : apt install -y gnupg gpgv debootstrap"
+    exit 1
+fi
+
+# Outils appelés par live-build pendant le bootstrap et la génération de l'ISO.
+missing=""
+for tool in debootstrap mksquashfs xorriso; do
+    command -v "$tool" >/dev/null 2>&1 || missing="$missing $tool"
+done
+if [ -n "$missing" ]; then
+    echo "[ERREUR] outil(s) absent(s) :$missing"
+    echo "Installez-les : apt install -y debootstrap squashfs-tools xorriso dpkg-dev"
     exit 1
 fi
 
