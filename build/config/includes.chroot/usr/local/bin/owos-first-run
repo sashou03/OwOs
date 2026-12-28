@@ -1,22 +1,33 @@
 #!/bin/bash
 # owos-first-run - Assistant de premier lancement OwOs
-# Détection matériel, questionnaire, recommandation, application.
-# Lancer avec sudo (ou depuis le menu d'aide).
+# Détection matériel, questionnaire, recommandation, application, applications Craft.
+# Lancé automatiquement au premier démarrage (autostart) ou à la main : sudo owos-first-run
+# L'assistant ne s'exécute qu'une fois (marqueur /etc/owos/configured).
 
 set -u
+
+MARKER=/etc/owos/configured
 
 echo "Assistant OwOs - premier lancement"
 echo ""
 
+# Déjà configuré : on ne relance pas l'assistant
+if [ -f "$MARKER" ]; then
+    echo "OwOs est déjà configuré (marqueur $MARKER)."
+    echo "Commandes utiles : uu, ii, rr, ss, nn, info-pc, sudo owos-apps, sudo owos-apply."
+    exit 0
+fi
+
 # 1. Diagnostic matériel
 info-pc --json /var/lib/owos/hwinfo.json
-echo "Diagnostic matériel enregistré (info-pc pour la version lisible)."
+echo "Diagnostic matériel enregistré (version lisible : info-pc --lisible)."
 
 # 2. Questionnaire
 owos-questionnaire
 
 # 3. Lecture de la recommandation
 RECO="/var/lib/owos/recommendation.json"
+MAIN=""
 if [ -f "$RECO" ]; then
     MAIN=$(sed -n 's/.*"main": *"\([^"]*\)".*/\1/p' "$RECO")
     ALT1=$(sed -n 's/.*\["\([^"]*\)", *"\([^"]*\)"\].*/\1/p' "$RECO")
@@ -25,19 +36,39 @@ if [ -f "$RECO" ]; then
 fi
 
 # 4. Application (sudo requis pour installer)
+INSTALLER=1
 if command -v whiptail >/dev/null 2>&1; then
     if whiptail --title "Application" --yesno "Installer l'environnement recommandé et le profil de logiciels ?" 10 45; then
         owos-apply
     else
-        echo "Plus tard : relancer l'assistant depuis le menu, ou sudo owos-apply"
+        INSTALLER=0
+        echo "Plus tard : relancer l'assistant ou sudo owos-apply"
     fi
 else
     read -r -p "Installer la recommandation (oui/non) [oui] > " r
     case "${r:-oui}" in
         oui|o|y|yes) owos-apply ;;
-        *) echo "Plus tard : sudo owos-apply" ;;
+        *) INSTALLER=0 ; echo "Plus tard : sudo owos-apply" ;;
     esac
 fi
 
+# 5. Applications Craft (WordCraft, MailCraft) : la remote est dans l'ISO
+if command -v flatpak >/dev/null 2>&1; then
+    if command -v whiptail >/dev/null 2>&1; then
+        if whiptail --title "Applications Craft" --yesno "Installer WordCraft (écriture) et MailCraft (mails) ?" 10 45; then
+            owos-apps
+        fi
+    else
+        owos-apps
+    fi
+fi
+
+# 6. Marqueur : l'assistant ne se relancera plus
+mkdir -p /etc/owos
+touch "$MARKER"
+echo "Configuration marquée comme terminée ($MARKER)."
+
 echo ""
-echo "Commandes utiles : uu (mises à jour), ii (installer), rr (supprimer), ss (recherche), nn (nettoyage), info-pc (diagnostic)."
+echo "Commandes utiles : uu (mises à jour), ii (installer), rr (supprimer), ss (recherche), nn (nettoyage),"
+echo "ncdu (espace disque), info-pc (diagnostic), sudo owos-apps (Craft), sudo owos-apply (profil)."
+echo "Pour installer OwOs sur le disque : « Installer sur le disque » depuis le bureau live."

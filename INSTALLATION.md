@@ -201,8 +201,13 @@ qemu-system-x86_64 \
    - GNOME devrait se lancer automatiquement
 
 3. **Session Live** :
-   - Utilisateur : `user` (auto-login)
-   - Pas de mot de passe requis
+   - Utilisateur : `user` (auto-login), mot de passe `live`
+   - Langage : français, clavier AZERTY, fuseau Europe/Paris (paramètres de boot)
+   - L'utilisateur live est dans les groupes `maintenance` et `helpdesk` : les commandes OwOs passent avec `sudo` sans mot de passe
+
+4. **Assistant OwOs** (au premier login) :
+   - Diagnostic matériel (`info-pc`), questionnaire (10 questions), environnement recommandé, installation des profils et des applications Craft
+   - Le marqueur `/etc/owos/configured` empêche le relancement : pour le rejouer, `sudo rm /etc/owos/configured` puis `sudo owos-first-run`
 
 ### 🔍 Ce qu'il faut tester :
 
@@ -226,6 +231,10 @@ neofetch
 
 # Vérifier les performances
 htop
+
+# Vérifier les groupes de l'utilisateur live
+groups
+# Doit contenir maintenance et helpdesk
 ```
 
 #### Applications préinstallées :
@@ -233,7 +242,7 @@ htop
 - ☑️ VLC
 - ☑️ LibreOffice
 - ☑️ Outils bureautiques
-- ☑️ Craft apps installables avec `sudo owos-apps` (WordCraft, MailCraft)
+- ☑️ WordCraft et MailCraft (Craft apps) présents dans le menu ; si absents : `sudo owos-apps`
 
 ---
 

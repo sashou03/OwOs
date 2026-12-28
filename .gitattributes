@@ -11,4 +11,5 @@ ii text eol=lf
 rr text eol=lf
 ss text eol=lf
 nn text eol=lf
-100-owos-permissions.chroot text eol=lf
+*.hook.chroot text eol=lf
+*.cfg text eol=lf

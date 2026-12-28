@@ -21,13 +21,18 @@ cd build
 lb clean --purge
 
 echo "[2/5] Configuration Live-Build..."
+# live-config crée l'utilisateur live au démarrage avec les groupes OwOs
+# (includes.chroot/etc/live/config.conf.d/10-user-setup.conf) => sudo sans mot de passe
+# pour les commandes OwOs dès le premier boot.
+# --debian-installer live : l'installeur copie le système de l'ISO sur le disque.
+# Le préseed config/binary_debian-installer/preseed.cfg est repris par défaut (fr, disque entier).
 lb config \
     --mode debian \
     --architectures amd64 \
     --distribution bookworm \
-    --debian-installer false \
+    --debian-installer live \
     --archive-areas "main contrib non-free non-free-firmware" \
-    --bootappend-live "boot=live components quiet splash" \
+    --bootappend-live "boot=live components locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Europe/Paris quiet splash" \
     --iso-application "OwOs" \
     --iso-volume "OwOs-1.0"
 

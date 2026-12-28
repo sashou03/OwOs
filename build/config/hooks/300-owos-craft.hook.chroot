@@ -1,0 +1,38 @@
+#!/bin/bash
+# Hook live-build : dépôt Flatpak ArtCraft (Craft apps) + installation dans l'ISO
+# ArtCraft publie ses applications open source (WordCraft, MailCraft, launcher)
+# via une remote OCI. Les applications sont embarquées dans l'ISO : l'utilisateur
+# les trouve dans le menu dès le premier démarrage. Si le réseau manque au build,
+# la remote reste enregistrée et l'installation se rattrape avec : sudo owos-apps
+
+set -e
+
+REMOTES_DIR=/etc/flatpak/remotes.d
+REMOTE_URL=https://getartcraft.com/artcraft-oci.flatpakrepo
+REMOTE=artcraft-oci
+
+mkdir -p "$REMOTES_DIR"
+if command -v curl >/dev/null 2>&1; then
+    curl -fsSL "$REMOTE_URL" -o "$REMOTES_DIR/artcraft-oci.flatpakrepo"
+else
+    wget -qO "$REMOTES_DIR/artcraft-oci.flatpakrepo" "$REMOTE_URL"
+fi
+
+# Déclarer la remote système si flatpak est présent dans la chroot
+if command -v flatpak >/dev/null 2>&1; then
+    flatpak remote-add --system --if-not-exists "$REMOTE" "$REMOTE_URL"
+
+    # Embarquer les applications dans l'ISO (installation système)
+    # Le build ne doit pas échouer si une application est indisponible : on log et on continue.
+    for app in ai.storyteller.wordcraft ai.storyteller.artcraft-launcher io.github.billsecond.mailcraft; do
+        if flatpak remote-ls "$REMOTE" 2>/dev/null | grep -q "$app"; then
+            if flatpak install -y --system "$REMOTE" "$app"; then
+                echo "[owos-craft] $app embarqué dans l'ISO"
+            else
+                echo "[owos-craft] $app non installé au build (à rattraper avec : sudo owos-apps)"
+            fi
+        else
+            echo "[owos-craft] $app absent de la remote (à rattraper avec : sudo owos-apps)"
+        fi
+    done
+fi

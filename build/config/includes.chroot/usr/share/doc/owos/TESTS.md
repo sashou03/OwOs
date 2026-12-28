@@ -44,6 +44,11 @@ Résultat des seuils : toute modification de `etc/owos/env-catalog.ini` doit êt
 - ☑️ `ncdu` démarre et mesure l'occupation disque
 - ☑️ Sudo : `sudo visudo -cf /etc/sudoers.d/owos` passe ; un utilisateur hors groupes demande le mot de passe ; `su - root` échoue (root verrouillé)
 - ☑️ Thème et dock conservés (`owos-setup.sh`)
+- ☑️ Locale/clavier : session live en `fr_FR.UTF-8`, clavier AZERTY, fuseau Europe/Paris
+- ☑️ `groups` (utilisateur live) contient `maintenance` et `helpdesk`
+- ☑️ Assistant relançable après `sudo rm /etc/owos/configured` ; il ne se relance pas au 2e boot
+- ☑️ Hooks exécutés au build : les 3 hooks `*.hook.chroot` (Brave, Craft, permissions) laissent des traces dans le journal de build
+- ☑️ Installation sur le disque : `debian-installer-launcher` depuis le bureau live, préseed appliqué (fr, clavier, disque guidé), le système installé démarre avec l'assistant puis le marqueur
 
 ## 4. Résultats connus
 

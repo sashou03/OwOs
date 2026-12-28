@@ -40,3 +40,6 @@ brave-browser
 # Applications Craft (WordCraft, MailCraft) : flatpak + remote ArtCraft (hook 300-owos-craft)
 flatpak
 
+# Installeur lancé depuis le bureau de la session live ("Installer sur le disque")
+debian-installer-launcher
+

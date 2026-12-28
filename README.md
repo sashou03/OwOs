@@ -1,8 +1,8 @@
 # OwOs
 
 <div align="center">
-  <h3>🐾 Un OS Debian GNOME minimal et optimisé avec un design flat moderne 🐾</h3>
-  <p><em>Simple, rapide, élégant - inspiré de macOS</em></p>
+  <h3>🐾 Distribution Debian livrée en ISO prête à fonctionner 🐾</h3>
+  <p><em>Simple, rapide - detection matériel, questionnaire, choix de l'environnement</em></p>
 </div>
 
 ## 🎯 Objectif
@@ -140,8 +140,8 @@ Validation obligatoire après modification : `sudo visudo -cf /etc/sudoers.d/owo
 
 ## 🌐 Brave et applications Craft
 
-- **Brave** est le **navigateur par défaut** (Firefox n'est pas installé) : le dépôt officiel de Brave est ajouté par le hook `200-owos-brave.chroot` (clé signée + ligne `sources.list.d`), le paquet `brave-browser` est installé au build, et Brave est défini comme navigateur par défaut (`update-alternatives` au build, `xdg-settings` au premier login). Les mises à jour de Brave arrivent avec `uu`. Version client standard : les fonctionnalités « entreprise » de Brave ne sont pas utilisées dans le projet.
-- **Craft apps** (WordCraft pour l'écriture de documents, MailCraft pour les mails, open source) : la remote Flatpak ArtCraft est enregistrée au build par le hook `300-owos-craft.chroot` (`/etc/flatpak/remotes.d`). L'installation se fait au premier lancement :
+- **Brave** est le **navigateur par défaut** (Firefox n'est pas installé) : le dépôt officiel de Brave est ajouté par le hook `200-owos-brave.hook.chroot` (clé signée + ligne `sources.list.d`), le paquet `brave-browser` est installé au build, et Brave est défini comme navigateur par défaut (`update-alternatives` au build, `xdg-settings` au premier login). Les mises à jour de Brave arrivent avec `uu`. Version client standard : les fonctionnalités « entreprise » de Brave ne sont pas utilisées dans le projet.
+- **Craft apps** (WordCraft pour l'écriture de documents, MailCraft pour les mails, open source) : la remote Flatpak ArtCraft est enregistrée au build par le hook `300-owos-craft.hook.chroot` (`/etc/flatpak/remotes.d`) et les applications sont **embarquées dans l'ISO** (installation système au build). Si une application n'a pas pu être installée pendant le build, elle se rattrape au premier lancement :
 
 ```bash
 sudo owos-apps --list      # voir les applications disponibles
@@ -152,6 +152,18 @@ sudo owos-apps             # installe WordCraft, MailCraft et le launcher
 
 ---
 
+## 🚀 ISO prête à fonctionner (livrable clé en main)
+
+L'ISO est construite pour être donnée à un utilisateur final sans manipulation préalable :
+
+1. **Démarrage** : session live en français, clavier AZERTY, fuseau Europe/Paris (`--bootappend-live "locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Europe/Paris"`).
+2. **Assistant automatique** : au premier login, `owos-first-run` se lance (autostart) : diagnostic matériel, questionnaire, installation de l'environnement recommandé, des profils et des applications Craft. Le marqueur `/etc/owos/configured` empêche qu'il se relance à chaque boot.
+3. **Utilisateur live prêt** : `live-config` crée l'utilisateur live avec les groupes `maintenance` et `helpdesk` (`etc/live/config.conf.d/10-user-setup.conf`) : `sudo uu`, `sudo ii`, `sudo owos-apps`... fonctionnent sans mot de passe dès le premier boot.
+4. **Applications livrées** : Brave (par défaut), VLC, LibreOffice et les profils, WordCraft/MailCraft embarqués dans l'ISO par le hook de build.
+5. **Installation sur le disque** : installeur « live » de Debian inclus (`--debian-installer live`), lancé depuis le bureau (`debian-installer-launcher`) ; le préseed (`config/binary_debian-installer/preseed.cfg`) préremplit langue, clavier, fuseau et partitionnement guidé. Le système installé est identique à la session live.
+
+---
+
 ## 📚 Structure du projet
 
 ```
@@ -159,13 +171,16 @@ OwOs/
 ├── build/
 │   └── config/
 │       ├── hooks/
-│       │   ├── 100-owos-permissions.chroot      # chmod scripts, sudoers 0440, root verrouillé
-│       │   ├── 200-owos-brave.chroot            # dépôt Brave + installation brave-browser
-│       │   └── 300-owos-craft.chroot            # remote Flatpak ArtCraft (Craft apps)
+│       │   ├── 100-owos-permissions.hook.chroot   # chmod scripts, sudoers 0440, root verrouillé
+│       │   ├── 200-owos-brave.hook.chroot         # dépôt Brave, installation, navigateur par défaut
+│       │   └── 300-owos-craft.hook.chroot         # remote Flatpak + Craft apps embarquées
 │       ├── package-lists/
 │       │   └── owos-desktop.list.chroot         # Liste des paquets GNOME
+│       ├── binary_debian-installer/
+│       │   └── preseed.cfg                      # Préseed installeur (fr, clavier, disque guidé)
 │       └── includes.chroot/
 │           ├── etc/
+│           │   ├── live/config.conf.d/10-user-setup.conf  # Groupes de l'utilisateur live
 │           │   ├── owos/env-catalog.ini         # Catalogue + seuils des environnements
 │           │   ├── owos/profiles/*.list         # Listes de logiciels par profil
 │           │   ├── sudoers.d/owos               # Droits sudo par profil
