@@ -9,6 +9,12 @@
 
 OwOs est une distribution Linux basée sur **Debian 13 (Trixie)**, version **0.1.0**, optimisée pour offrir une expérience utilisateur fluide et moderne.
 
+### 📂 Organisation des dépôts
+
+- **OwOs** (ce dépôt) : le projet général (base de la distribution, phase 2 : Samba AD, GPO Linux, PXE/Ansible). Version 0.1.0.
+- **[OwOs-client-user](https://github.com/sashou03/OwOs-client-user)** : le dépôt où l'on travaille pour la version client (ISO guidee, questionnaire, bureau installé après l'installation). Version 0.1.1.
+- **Interface web par version** : dans le dépôt client, `website/index.html` présente les versions, chaque version a sa page (`website/versions/0.1.1.html`) avec nouveautés, installation et téléchargement de l'ISO. Historique : `CHANGELOG.md`.
+
 ### ✨ Caractéristiques
 
 - ⚡ **Optimisé pour les performances** (indexation désactivée, animations limitées)
