@@ -23,7 +23,7 @@ REL_ID=$(printf '%s' "$REL_JSON" | grep -o '"id": *[0-9]*' | head -1 | grep -o '
 if [ -z "$REL_ID" ]; then
     echo "Création de la release $TAG..."
     REL_JSON=$(curl -s -X POST -H "$AUTH" -H "Content-Type: application/json" \
-        -d "{\"tag_name\":\"$TAG\",\"name\":\"$NAME\",\"prerelease\":true,\"draft\":false,\"target_commitish\":\"main\"}" \
+        -d "{\"tag_name\":\"$TAG\",\"name\":\"$NAME\",\"prerelease\":true,\"draft\":false,\"target_commitish\":\"owos\"}" \
         "$API/repos/$REPO/releases")
     REL_ID=$(printf '%s' "$REL_JSON" | grep -o '"id": *[0-9]*' | head -1 | grep -o '[0-9]*')
     [ -n "$REL_ID" ] || { echo "Echec création release : $REL_JSON"; exit 1; }
@@ -34,19 +34,23 @@ echo "Release : id=$REL_ID"
 sha256sum "$ISO" > "$ISO.sha256"
 
 # 3. Upload des pièces jointes (upload_url est fourni par la release, hors API normale)
-UPLOAD_URL=$(printf '%s' "$REL_JSON" | sed -n 's/.*"upload_url": *"\([^"]*\)".*/\1/p' | sed 's/{?name}//')
+# L'upload_url fournie par GitHub contient un gabarit : .../assets{?name,label}
+# Il faut retirer le gabarit ENTIER (le "sed 's/{?name}//'" laisse ",label}" -> HTTP 400).
+UPLOAD_URL=$(printf '%s' "$REL_JSON" | sed -n 's/.*"upload_url": *"\([^"]*\)".*/\1/p' | sed 's/{[^}]*}//')
 [ -n "$UPLOAD_URL" ] || { echo "upload_url introuvable - token sans accès ?"; exit 1; }
 
 for f in "$ISO" "$ISO.sha256"; do
     name=$(basename "$f")
     echo "Upload de $name..."
-    code=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
+    resp=$(curl -s -w "\n%{http_code}" -X POST \
         -H "$AUTH" -H "Content-Type: application/octet-stream" \
         --data-binary "@$f" "$UPLOAD_URL?name=$name")
+    code=$(printf '%s' "$resp" | tail -n 1)
+    body=$(printf '%s' "$resp" | sed '$d')
     if [ "$code" = "201" ] || [ "$code" = "200" ]; then
         echo "  OK ($code)"
     else
-        echo "  Echec (HTTP $code)"
+        echo "  Echec (HTTP $code) : $body"
     fi
 done
 
