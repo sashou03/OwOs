@@ -61,6 +61,8 @@ mknod -m 666 /dev/null c 1 3   # si absent
 ```
 Sans `gpgv`, `apt` refuse les dépôts signés : `E: gpgv, gpgv2 or gpgv1 required for verification` et live-build échoue. Sans `/dev/null`, les scripts apt-key écrivent : `cannot create /dev/null: Permission denied`.
 
+**Important** : `gpgv` doit être présent **dans le chroot en construction**, pas seulement dans le conteneur. C'est le rôle de l'option du build : `--debootstrap-options "--include=gpgv,apt-utils,ca-certificates"` (déjà dans `scripts/build.sh`). Si les signatures sont toujours refusées, ajouter `--apt-secure false` à `lb config` (contournement, à éviter en production).
+
 ---
 
 ## 📋 Étape 2 : Cloner le dépôt
