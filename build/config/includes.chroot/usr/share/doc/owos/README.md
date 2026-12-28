@@ -32,7 +32,7 @@ Vous avez besoin d'une **machine Debian ou Ubuntu** avec :
 
 ```bash
 apt update
-apt install -y git live-build debootstrap squashfs-tools xorriso
+apt install -y git live-build debootstrap squashfs-tools xorriso gnupg
 ```
 
 ### Pour tester

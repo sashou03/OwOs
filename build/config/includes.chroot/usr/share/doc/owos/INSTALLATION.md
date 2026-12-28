@@ -28,7 +28,7 @@ Vous pouvez construire OwOs sur :
 sudo apt update && sudo apt upgrade -y
 
 # Installer les dépendances
-sudo apt install -y git live-build debootstrap xorriso squashfs-tools syslinux-common isolinux
+sudo apt install -y git live-build debootstrap xorriso squashfs-tools syslinux-common isolinux gnupg
 
 # Vérifier l'installation
 lb --version
@@ -50,8 +50,16 @@ pct enter <ID_CONTENEUR>
 3. **Installer les dépendances** :
 ```bash
 apt update && apt upgrade -y
-apt install -y git live-build debootstrap xorriso squashfs-tools syslinux-common isolinux
+apt install -y git live-build debootstrap xorriso squashfs-tools syslinux-common isolinux gnupg
 ```
+
+4. **Vérifier deux points bloquants dans un conteneur LXC** :
+```bash
+command -v gpgv      # doit afficher /usr/bin/gpgv (sinon : apt install -y gnupg gpgv)
+ls -l /dev/null      # doit exister et être accessible en écriture
+mknod -m 666 /dev/null c 1 3   # si absent
+```
+Sans `gpgv`, `apt` refuse les dépôts signés : `E: gpgv, gpgv2 or gpgv1 required for verification` et live-build échoue. Sans `/dev/null`, les scripts apt-key écrivent : `cannot create /dev/null: Permission denied`.
 
 ---
 

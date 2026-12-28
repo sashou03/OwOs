@@ -16,6 +16,21 @@ if ! command -v lb &> /dev/null; then
     exit 1
 fi
 
+# gpgv est nécessaire à apt/debootstrap pour vérifier les signatures des dépôts.
+# Sans lui, live-build échoue avec : "gpgv, gpgv2 or gpgv1 required for verification".
+if ! command -v gpgv &> /dev/null; then
+    echo "[ERREUR] gpgv absent (apt ne peut pas vérifier les signatures des dépôts)."
+    echo "Installez-le : apt install -y gnupg gpgv debootstrap"
+    exit 1
+fi
+
+# /dev/null doit être accessible en écriture (apt-key et les scripts l'utilisent).
+if ! ls /dev/null >/dev/null 2>&1 || [ ! -w /dev/null ]; then
+    echo "[ERREUR] /dev/null absent ou non accessible."
+    echo "Créez-le (en root) : mknod -m 666 /dev/null c 1 3"
+    exit 1
+fi
+
 echo "[1/5] Nettoyage de l'environnement précédent..."
 cd build
 lb clean --purge
