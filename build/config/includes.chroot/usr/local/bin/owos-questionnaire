@@ -1,31 +1,73 @@
 #!/bin/bash
 # owos-questionnaire - Questionnaire OwOs (10 questions)
-# Collecte usage, habitudes et accessibilité, enregistre les réponses, puis lance le score.
-# Usage : owos-questionnaire [--non-interactive]
-# Sortie : /etc/owos/answers.conf
+# Interface graphique (Zenity) en session live / desktop, whiptail en console,
+# mode non interactif pour les scripts.
+# Usage : owos-questionnaire [--gui] [--non-interactive]
+# Sortie : /etc/owos/answers.conf puis appel du moteur de score.
 
 set -u
 
 ANSWERS="/etc/owos/answers.conf"
-INTERACTIVE=1
-command -v whiptail >/dev/null 2>&1 || INTERACTIVE=0
+MODE="whiptail"
 
+# Choix de l'interface : --gui force Zenity, sinon Zenity si un display est disponible
 for arg in "$@"; do
     case "$arg" in
-        --non-interactive) INTERACTIVE=0 ;;
+        --gui) MODE="gui" ;;
+        --non-interactive) MODE="none" ;;
     esac
 done
+if [ "$MODE" = "whiptail" ]; then
+    if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && command -v zenity >/dev/null 2>&1; then
+        MODE="gui"
+    elif ! command -v whiptail >/dev/null 2>&1; then
+        MODE="none"
+    fi
+fi
 
-# ask_choice <titre> <défaut> <item1> <item2> ...  -> echo valeur choisie
+# libelle <id> -> libelle affiche dans l'interface
+libelle() {
+    case "$1" in
+        bureautique) echo "Bureautique (documents, mails)" ;;
+        web) echo "Web (navigateur)" ;;
+        developpement) echo "Developpement" ;;
+        multimedia) echo "Musique, videos, photos" ;;
+        administration) echo "Serveurs et reseau" ;;
+        windows) echo "Windows" ;;
+        macos) echo "macOS" ;;
+        terminal) echo "Linux en ligne de commande" ;;
+        aucun) echo "Aucun" ;;
+        none) echo "Aucun besoin particulier" ;;
+        grands_caracteres) echo "Grands caracteres" ;;
+        synthese_vocale) echo "Synthese vocale" ;;
+        hebdo) echo "Chaque semaine" ;;
+        mensuel) echo "Chaque mois" ;;
+        ponctuel) echo "Ponctuellement" ;;
+        debutant) echo "Debutant" ;;
+        intermediaire) echo "Intermediaire" ;;
+        glpi) echo "Guichet (GLPI)" ;;
+        email) echo "Par email" ;;
+        *) echo "$1" ;;
+    esac
+}
+
+# ask_choice <titre> <question> <defaut> <item1> ...  -> echo valeur choisie
 ask_choice() {
-    title="$1"; default="$2"; shift 2
-    if [ "$INTERACTIVE" = "1" ]; then
+    title="$1"; question="$2"; default="$3"; shift 3
+    if [ "$MODE" = "gui" ]; then
+        args=(--title "$title" --text "$question" --width 480 --height 360 --hide-column 1 --column "code" --column "Choix")
+        for item in "$@"; do
+            args+=("$item" "$(libelle "$item")")
+        done
+        sel=$(zenity "${args[@]}" 2>/dev/null)
+        echo "${sel:-$default}"
+    elif [ "$MODE" = "whiptail" ]; then
         args=()
         for item in "$@"; do
             if [ "$item" = "$default" ]; then st=ON; else st=OFF; fi
             args+=("$item" "$item" "$st")
         done
-        sel=$(whiptail --title "$title" --radiolist "Choisissez :" 15 60 $(( $# )) "${args[@]}" 3>&1 1>&2 2>&3)
+        sel=$(whiptail --title "$title" --radiolist "$question" 15 60 $(( $# )) "${args[@]}" 3>&1 1>&2 2>&3)
         echo "${sel:-$default}"
     else
         read -r -p "$title ($default, $(IFS=/; echo "$*")) > " ans
@@ -33,11 +75,13 @@ ask_choice() {
     fi
 }
 
-# ask_yesno <titre> -> echo oui / non
+# ask_yesno <titre> <question> -> echo oui / non
 ask_yesno() {
-    title="$1"
-    if [ "$INTERACTIVE" = "1" ]; then
-        if whiptail --title "$title" --yesno "Oui ou Non ?" 10 40; then echo oui; else echo non; fi
+    title="$1"; question="$2"
+    if [ "$MODE" = "gui" ]; then
+        if zenity --question --title "$title" --text "$question" --width 420 --height 200 2>/dev/null; then echo oui; else echo non; fi
+    elif [ "$MODE" = "whiptail" ]; then
+        if whiptail --title "$title" --yesno "$question" 10 45; then echo oui; else echo non; fi
     else
         read -r -p "$title (oui/non) > " ans
         echo "${ans:-non}"
@@ -46,36 +90,37 @@ ask_yesno() {
 
 mkdir -p "$(dirname "$ANSWERS")" 2>/dev/null
 
-echo "Questionnaire OwOs - aide à choisir votre environnement"
-echo "10 questions, environ 2 minutes."
+if [ "$MODE" != "gui" ]; then
+    echo "Questionnaire OwOs - aide a choisir votre environnement"
+    echo "10 questions, environ 2 minutes."
+fi
 
 # Q1 : usage principal
-USAGE=$(ask_choice "Q1 Usage principal" "bureautique" bureautique web developpement multimedia administration)
+USAGE=$(ask_choice "Q1 Usage principal" "Quel est votre usage principal de l'ordinateur ?" bureautique bureautique web developpement multimedia administration)
 
 # Q2 : environnement familier
-HABITUDE=$(ask_choice "Q2 Environnement familier" "windows" macos windows linux_terminal aucun)
+HABITUDE=$(ask_choice "Q2 Environnement familier" "Quel systeme connaissez-vous le mieux ?" windows macos windows terminal aucun)
 case "$HABITUDE" in
-    linux_terminal) HABITUDE="terminal" ;;
     aucun) HABITUDE="windows" ;;
 esac
 
 # Q3-Q6 : usages secondaires
-JEU=$(ask_yesno "Q3 Jeux")
-MULTIMEDIA=$(ask_yesno "Q4 Musique, vidéos, photos")
-DEV=$(ask_yesno "Q5 Programmation")
-ADMIN=$(ask_yesno "Q6 Serveurs et réseau")
+JEU=$(ask_yesno "Q3 Jeux" "Installez-vous des jeux ?")
+MULTIMEDIA=$(ask_yesno "Q4 Multimédia" "Ecoutez-vous de la musique, regardez-vous des videos, traitez-vous des photos ?")
+DEV=$(ask_yesno "Q5 Programmation" "Programmez-vous (codes, scripts) ?")
+ADMIN=$(ask_yesno "Q6 Serveurs et réseau" "Gerez-vous des serveurs ou du reseau ?")
 
 # Q7 : accessibilité
-ACCESS=$(ask_choice "Q7 Accessibilité" "none" none grands_caracteres synthese_vocale)
+ACCESS=$(ask_choice "Q7 Accessibilité" "Avez-vous un besoin d'accessibilite ?" none none grands_caracteres synthese_vocale)
 
 # Q8 : fréquence des mises à jour
-UPDATES=$(ask_choice "Q8 Fréquence des mises à jour" "mensuel" hebdo mensuel ponctuel)
+UPDATES=$(ask_choice "Q8 Mises à jour" "A quelle frequence voulez-vous les mises a jour ?" mensuel hebdo mensuel ponctuel)
 
 # Q9 : niveau d'expérience
-LEVEL=$(ask_choice "Q9 Votre niveau" "debutant" debutant intermediaire)
+LEVEL=$(ask_choice "Q9 Votre niveau" "Quel est votre niveau en informatique ?" debutant debutant intermediaire)
 
 # Q10 : canal de support (collecté pour l'aide, non utilisé dans le score)
-SUPPORT=$(ask_choice "Q10 Support préféré" "glpi" glpi email)
+SUPPORT=$(ask_choice "Q10 Support préféré" "Comment demandez-vous de l'aide ?" glpi glpi email)
 
 cat > "$ANSWERS" <<EOF
 # Réponses au questionnaire OwOs
@@ -98,13 +143,14 @@ case "$USAGE" in
     developpement) PROFIL="developpement" ;;
     multimedia) PROFIL="multimedia" ;;
     administration) PROFIL="admin-reseau" ;;
-    jeu) PROFIL="jeu" ;;
     *) PROFIL="bureautique" ;;
 esac
 echo "profil=$PROFIL" >> "$ANSWERS"
 
-echo ""
-echo "Réponses enregistrées dans $ANSWERS"
+if [ "$MODE" != "gui" ]; then
+    echo ""
+    echo "Réponses enregistrées dans $ANSWERS"
+fi
 
 # Moteur de score
 owos-score --answers "$ANSWERS" --print

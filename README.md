@@ -157,10 +157,11 @@ sudo owos-apps             # installe WordCraft, MailCraft et le launcher
 L'ISO est construite pour être donnée à un utilisateur final sans manipulation préalable :
 
 1. **Démarrage** : session live en français, clavier AZERTY, fuseau Europe/Paris (`--bootappend-live "locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Europe/Paris"`).
-2. **Assistant automatique** : au premier login, `owos-first-run` se lance (autostart) : diagnostic matériel, questionnaire, installation de l'environnement recommandé, des profils et des applications Craft. Le marqueur `/etc/owos/configured` empêche qu'il se relance à chaque boot.
-3. **Utilisateur live prêt** : `live-config` crée l'utilisateur live avec les groupes `maintenance` et `helpdesk` (`etc/live/config.conf.d/10-user-setup.conf`) : `sudo uu`, `sudo ii`, `sudo owos-apps`... fonctionnent sans mot de passe dès le premier boot.
-4. **Applications livrées** : Brave (par défaut), VLC, WordCraft et MailCraft (licence Craft pour l'écriture et les mails — **pas de LibreOffice**), et les profils choisis par l'assistant.
-5. **Installation sur le disque** : installeur « live » de Debian inclus (`--debian-installer live`), lancé depuis le bureau (`debian-installer-launcher`) ; le préseed (`config/binary_debian-installer/preseed.cfg`) préremplit langue, clavier, fuseau et partitionnement guidé. Le système installé est identique à la session live.
+2. **Setup = installation simple, sans choix d'environnement** : l'installateur (`debian-installer-launcher`, préseed français/clavier/disque guidé) installe le système de la session live. **L'utilisateur ne choisit pas le bureau pendant le setup.**
+3. **Après le setup : questionnaire puis installation de l'environnement** : l'assistant `owos-first-run` se lance au premier login (autostart) — interface graphique Zenity (whiptail en console) : diagnostic matériel, 10 questions, sélection de l'environnement calculée par le score (alternative proposée), installation du bureau et du profil de logiciels, puis Craft apps. Marqueur `/etc/owos/configured` : il ne se relance pas à chaque boot.
+4. **Utilisateur prêt** : `live-config` crée l'utilisateur avec les groupes `maintenance` et `helpdesk` (`etc/live/config.conf.d/10-user-setup.conf`) : `sudo uu`, `sudo ii`, `sudo owos-apps`... fonctionnent sans mot de passe.
+5. **Applications livrées** : Brave (par défaut), VLC, WordCraft et MailCraft (licence Craft pour l'écriture et les mails — **pas de LibreOffice**), et les profils choisis par l'assistant.
+6. **Relançable depuis le menu** : « Questionnaire OwOs » et « Assistant OwOs ».
 
 ---
 

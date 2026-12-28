@@ -4,13 +4,15 @@ Version **0.1.0** (visible avec `cat /etc/os-release`). L'ISO téléchargeable e
 
 ## Démarrage
 
-Après le boot sur OwOs, l'assistant de premier lancement s'ouvre automatiquement **une seule fois** :
-1. diagnostic matériel (`info-pc`)
-2. questionnaire (10 questions)
-3. recommandation d'environnement (bureau principal + 2 alternatives)
-4. application : installation de l'environnement, du profil de logiciels et des applications Craft
+Le setup (installation sur le disque) **ne demande pas l'environnement** : il installe simplement le système. Le choix du bureau se fait **après** l'installation, d'après le questionnaire.
 
-L'assistant se relance à tout moment : `sudo rm /etc/owos/configured` puis `sudo owos-first-run`.
+L'assistant de premier lancement s'ouvre automatiquement **une seule fois** (interface graphique Zenity, ou whiptail en console) :
+1. diagnostic matériel (`info-pc`)
+2. questionnaire (10 questions, une fenêtre par question)
+3. sélection de l'environnement par le moteur de score (recommandation en tête de liste, alternatives proposées)
+4. application : installation de l'environnement, du profil de logiciels et des applications Craft (WordCraft, MailCraft)
+
+L'assistant se relance à tout moment : `sudo rm /etc/owos/configured` puis `sudo owos-first-run`, ou menu « Assistant OwOs ». Le questionnaire seul : menu « Questionnaire OwOs ».
 
 ## Commandes simplifiées
 

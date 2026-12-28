@@ -50,7 +50,10 @@ Résultat des seuils : toute modification de `etc/owos/env-catalog.ini` doit êt
 - ☑️ `groups` (utilisateur live) contient `maintenance` et `helpdesk`
 - ☑️ Assistant relançable après `sudo rm /etc/owos/configured` ; il ne se relance pas au 2e boot
 - ☑️ Hooks exécutés au build : les 3 hooks `*.hook.chroot` (Brave, Craft, permissions) laissent des traces dans le journal de build
-- ☑️ Installation sur le disque : `debian-installer-launcher` depuis le bureau live, préseed appliqué (fr, clavier, disque guidé), le système installé démarre avec l'assistant puis le marqueur
+- ☑️ Installation sur le disque : `debian-installer-launcher` depuis le bureau live, préseed appliqué (fr, clavier, disque guidé), **aucun choix d'environnement demandé pendant le setup**
+- ☑️ Après le setup : l'assistant se lance au 1er boot, questionnaire en interface graphique (Zenity), environnement sélectionné par le score, puis installé (`owos-apply --env ... --profile ...`)
+- ☑️ Menu : « Questionnaire OwOs » et « Assistant OwOs » se lancent sans terminal (sudo sans mot de passe, pas de exigence de pty globale dans `sudoers.d/owos`)
+- ☑️ `owos-questionnaire --gui` : 10 fenêtres Zenity, réponses écrites dans `/etc/owos/answers.conf`, score appelé à la fin
 
 ## 4. Résultats connus
 

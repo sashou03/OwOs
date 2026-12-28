@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Assistant OwOs
+Comment=Questionnaire et installation de l'environnement
+Exec=sudo /usr/local/bin/owos-first-run --gui
+Icon=preferences-system
+Terminal=false
+Categories=System;Settings;

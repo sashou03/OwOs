@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Questionnaire OwOs
+Comment=Questionnaire pour choisir l'environnement et les logiciels
+Exec=sudo /usr/local/bin/owos-questionnaire --gui
+Icon=preferences-system
+Terminal=false
+Categories=System;Settings;

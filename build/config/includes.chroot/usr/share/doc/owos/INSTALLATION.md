@@ -282,22 +282,23 @@ winecfg  # Ouvre la configuration
 
 ---
 
-## 💾 Installation permanente
+## 💾 Installation permanente (setup)
 
 Si tu veux installer OwOs sur le disque :
 
 1. **Lancer l'installateur** :
-   - Activités > "Install"
-   - Suivre l'assistant Debian Installer
+   - Menu : « Installer sur le disque » (`debian-installer-launcher`)
+   - Le préseed préremplit : français, clavier AZERTY, fuseau Europe/Paris, partitionnement guidé disque entier
 
-2. **Partitionnement** :
-   - Automatique recommandé
-   - Ou manuel si besoin
+2. **Aucun choix d'environnement pendant le setup** : l'installateur copie le système de la session live (base + outils OwOs). Le bureau final n'est pas demandé ici.
 
-3. **Après installation** :
-   - Redémarrer
-   - Retirer l'ISO
-   - Profiter d'OwOs !
+3. **Après l'installation (premier boot sur le disque)** :
+   - L'assistant OwOs se lance automatiquement : interface du questionnaire (Zenity), 10 questions
+   - Le moteur de score sélectionne l'environnement selon le matériel et les réponses
+   - L'assistant installe le bureau choisi, le profil de logiciels et les applications Craft
+   - Marqueur `/etc/owos/configured` : l'assistant ne se relance qu'après `sudo rm /etc/owos/configured`
+
+4. **Relancer le questionnaire plus tard** : menu « Questionnaire OwOs » (`sudo owos-questionnaire --gui`) puis `sudo owos-apply --env <environnement> --profile <profil>`.
 
 ---
 

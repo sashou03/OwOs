@@ -10,6 +10,12 @@
 %helpdesk ALL=(root) NOPASSWD: /usr/local/bin/info-pc, /usr/local/bin/owos-questionnaire, /usr/local/bin/owos-first-run
 
 # Journalisation des commandes sudo (syslog, facility local1)
+# Les logs d'entrée/sortie exigent un terminal : ils sont appliqués par commande
+# précise, pas en global, pour que les lancements graphiques (autostart, menu) fonctionnent.
 Defaults    syslog=local1
-Defaults    log_input, log_output
 Defaults    iologfile="/var/log/sudo-io/%{user}"
+Defaults!/usr/local/bin/uu log_input, log_output
+Defaults!/usr/local/bin/ii log_input, log_output
+Defaults!/usr/local/bin/rr log_input, log_output
+Defaults!/usr/local/bin/nn log_input, log_output
+Defaults!/usr/local/bin/owos-apply log_input, log_output

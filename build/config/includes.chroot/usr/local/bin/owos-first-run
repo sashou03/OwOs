@@ -1,74 +1,111 @@
 #!/bin/bash
 # owos-first-run - Assistant de premier lancement OwOs
-# Détection matériel, questionnaire, recommandation, application, applications Craft.
-# Lancé automatiquement au premier démarrage (autostart) ou à la main : sudo owos-first-run
-# L'assistant ne s'exécute qu'une fois (marqueur /etc/owos/configured).
+# L'installateur (setup) ne choisit PAS l'environnement : l'environnement est décidé
+# APRÈS l'installation, d'après le questionnaire, puis installé.
+# Interface graphique (Zenity) en session live / desktop, whiptail en console.
+# Usage : sudo owos-first-run [--gui]
+# Marqueur : /etc/owos/configured (l'assistant ne se lance qu'une fois).
 
 set -u
 
 MARKER=/etc/owos/configured
+MODE="whiptail"
+for arg in "$@"; do
+    case "$arg" in
+        --gui) MODE="gui" ;;
+    esac
+done
+if [ "$MODE" = "whiptail" ]; then
+    if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && command -v zenity >/dev/null 2>&1; then
+        MODE="gui"
+    fi
+fi
 
-echo "Assistant OwOs - premier lancement"
-echo ""
+gui() { [ "$MODE" = "gui" ]; }
+
+confirm() {
+    title="$1"; question="$2"
+    if gui; then
+        zenity --question --title "$title" --text "$question" --width 460 --height 220 2>/dev/null
+    elif command -v whiptail >/dev/null 2>&1; then
+        whiptail --title "$title" --yesno "$question" 10 45
+    else
+        read -r -p "$question (oui/non) [oui] > " r
+        case "${r:-oui}" in oui|o|y|yes) true ;; *) false ;; esac
+    fi
+}
+
+info() {
+    text="$1"
+    if gui; then zenity --info --title "OwOs" --text "$text" --width 480 2>/dev/null; else echo "$text"; fi
+}
 
 # Déjà configuré : on ne relance pas l'assistant
 if [ -f "$MARKER" ]; then
-    echo "OwOs est déjà configuré (marqueur $MARKER)."
-    echo "Commandes utiles : uu, ii, rr, ss, nn, info-pc, sudo owos-apps, sudo owos-apply."
+    if gui; then
+        info "OwOs est déjà configuré.\nCommandes : uu, ii, rr, ss, nn, info-pc, sudo owos-apps, sudo owos-apply."
+    else
+        echo "OwOs est déjà configuré (marqueur $MARKER)."
+        echo "Commandes utiles : uu, ii, rr, ss, nn, info-pc, sudo owos-apps, sudo owos-apply."
+    fi
     exit 0
 fi
 
+if ! gui; then echo "Assistant OwOs - premier lancement"; echo ""; fi
+
 # 1. Diagnostic matériel
+info "Diagnostic matériel en cours..."
 info-pc --json /var/lib/owos/hwinfo.json
-echo "Diagnostic matériel enregistré (version lisible : info-pc --lisible)."
+if ! gui; then echo "Diagnostic matériel enregistré (version lisible : info-pc --lisible)."; fi
 
-# 2. Questionnaire
-owos-questionnaire
+# 2. Questionnaire (interface graphique quand un bureau est disponible)
+owos-questionnaire $( [ "$MODE" = "gui" ] && echo --gui )
 
-# 3. Lecture de la recommandation
+# 3. Recommandation : environnement choisi par le score
 RECO="/var/lib/owos/recommendation.json"
-MAIN=""
+ENV="gnome"
+PROFILE="bureautique"
+ALT1="xfce"
+ALT2="lxqt"
 if [ -f "$RECO" ]; then
-    MAIN=$(sed -n 's/.*"main": *"\([^"]*\)".*/\1/p' "$RECO")
+    ENV=$(sed -n 's/.*"main": *"\([^"]*\)".*/\1/p' "$RECO")
     ALT1=$(sed -n 's/.*\["\([^"]*\)", *"\([^"]*\)"\].*/\1/p' "$RECO")
     ALT2=$(sed -n 's/.*\["\([^"]*\)", *"\([^"]*\)"\].*/\2/p' "$RECO")
-    echo "Recommandation : $MAIN (alternatives : $ALT1, $ALT2)"
+fi
+if [ -f /etc/owos/answers.conf ]; then
+    PROFILE=$(grep '^profil=' /etc/owos/answers.conf | cut -d= -f2)
 fi
 
-# 4. Application (sudo requis pour installer)
-INSTALLER=1
-if command -v whiptail >/dev/null 2>&1; then
-    if whiptail --title "Application" --yesno "Installer l'environnement recommandé et le profil de logiciels ?" 10 45; then
-        owos-apply
-    else
-        INSTALLER=0
-        echo "Plus tard : relancer l'assistant ou sudo owos-apply"
-    fi
+# 4. Choix de l'environnement : recommendation en tête, alternatives proposées
+if gui; then
+    SEL=$(zenity --list --title "Environnement OwOs" \
+        --text "Choisissez l'environnement de bureau (recommandation en tête de liste) :" \
+        --width 520 --height 300 --hide-column 1 --column "code" --column "Environnement" --column "Score" \
+        "$ENV" "Environnement $ENV (recommandé)" "1" \
+        ${ALT1:+"$ALT1"} "Environnement $ALT1" "2" \
+        ${ALT2:+"$ALT2"} "Environnement $ALT2" "3" 2>/dev/null)
+    [ -n "${SEL:-}" ] && ENV="$SEL"
+    confirm "Installation" "Installer l'environnement $ENV et le profil de logiciels $PROFILE ?" || { echo "Annulé : relancer sudo owos-first-run"; exit 0; }
 else
-    read -r -p "Installer la recommandation (oui/non) [oui] > " r
-    case "${r:-oui}" in
-        oui|o|y|yes) owos-apply ;;
-        *) INSTALLER=0 ; echo "Plus tard : sudo owos-apply" ;;
-    esac
+    echo "Recommandation : $ENV (alternatives : ${ALT1:-none}, ${ALT2:-none})"
+    confirm "Installation" "Installer l'environnement $ENV et le profil $PROFILE ?" || { echo "Annulé : relancer sudo owos-first-run"; exit 0; }
 fi
 
-# 5. Applications Craft (WordCraft, MailCraft) : la remote est dans l'ISO
+# 5. Application : environnement + profil (Craft apps pour le profil bureautique)
+owos-apply --env "$ENV" --profile "$PROFILE"
+
+# 6. Applications Craft (WordCraft, MailCraft) : la remote est dans l'ISO
 if command -v flatpak >/dev/null 2>&1; then
-    if command -v whiptail >/dev/null 2>&1; then
-        if whiptail --title "Applications Craft" --yesno "Installer WordCraft (écriture) et MailCraft (mails) ?" 10 45; then
-            owos-apps
-        fi
-    else
-        owos-apps
-    fi
+    owos-apps
 fi
 
-# 6. Marqueur : l'assistant ne se relancera plus
+# 7. Marqueur : l'assistant ne se relancera plus
 mkdir -p /etc/owos
 touch "$MARKER"
-echo "Configuration marquée comme terminée ($MARKER)."
-
-echo ""
-echo "Commandes utiles : uu (mises à jour), ii (installer), rr (supprimer), ss (recherche), nn (nettoyage),"
-echo "ncdu (espace disque), info-pc (diagnostic), sudo owos-apps (Craft), sudo owos-apply (profil)."
-echo "Pour installer OwOs sur le disque : « Installer sur le disque » depuis le bureau live."
+if gui; then
+    zenity --info --title "OwOs" --text "OwOs est configuré : environnement $ENV, profil $PROFILE.\nCommandes : uu, ii, rr, ss, nn, ncdu, info-pc.\nPour installer sur le disque : « Installer sur le disque »." --width 500 2>/dev/null
+else
+    echo "Configuration terminée ($MARKER)."
+    echo "Commandes utiles : uu, ii, rr, ss, nn, ncdu, info-pc, sudo owos-apps, sudo owos-apply."
+    echo "Pour installer OwOs sur le disque : « Installer sur le disque » depuis le bureau live."
+fi
