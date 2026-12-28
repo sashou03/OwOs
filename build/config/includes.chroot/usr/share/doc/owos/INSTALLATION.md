@@ -147,7 +147,15 @@ gh release create v0.1.0 OwOs-0.1.0.iso OwOs-0.1.0.iso.sha256 \
   --notes "OwOs 0.1.0 : ISO live préconfigurée (assistant, Brave, Craft, installeur inclus)."
 ```
 
-Sans `gh`, via l'interface web : https://github.com/sashou03/OwOs/releases/new → tag `v0.1.0`, titre `OwOs 0.1.0`, joindre `OwOs-0.1.0.iso`. Les utilisateurs téléchargent depuis https://github.com/sashou03/OwOs/releases/latest.
+Sans `gh`, via l'API GitHub (le script `scripts/attach-iso-release.sh` crée la release si besoin et attache l'ISO + l'empreinte) :
+
+```bash
+GITHUB_TOKEN=github_pat_xxx ./scripts/attach-iso-release.sh OwOs-0.1.0.iso
+```
+
+Le token doit avoir la permission **Contents : Read and write** sur `sashou03/OwOs` (sinon l'API renvoie `403 Resource not accessible by personal access token`).
+
+Sans `gh` et sans token, via l'interface web : https://github.com/sashou03/OwOs/releases/new → tag `v0.1.0`, titre `OwOs 0.1.0`, joindre `OwOs-0.1.0.iso`. Les utilisateurs téléchargent depuis https://github.com/sashou03/OwOs/releases/latest.
 
 ### Copier l'ISO depuis Proxmox :
 

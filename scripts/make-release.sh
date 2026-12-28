@@ -39,6 +39,9 @@ if command -v gh >/dev/null 2>&1; then
             --notes "OwOs ${VERSION} : ISO live préconfigurée (assistant de premier lancement, Brave navigateur par défaut, WordCraft/MailCraft, commandes simplifiées, installeur inclus, session en français)."
     fi
     echo "Release publiée : https://github.com/${REPO}/releases/tag/v${VERSION}"
+elif [ -n "${GITHUB_TOKEN:-}" ]; then
+    # Pas de gh : upload des pièces jointes via l'API GitHub (token avec Contents: Read and write)
+    ./scripts/attach-iso-release.sh "$ISO_NAME"
 else
-    echo "gh absent : publie la release à la main sur https://github.com/${REPO}/releases/new (tag v${VERSION}, joindre ${ISO_NAME})"
+    echo "gh absent et GITHUB_TOKEN non défini : publie la release à la main sur https://github.com/${REPO}/releases/new (tag v${VERSION}, joindre ${ISO_NAME})"
 fi
